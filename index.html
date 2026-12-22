@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Outgym · tu entrenador y nutricionista</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0f14;--card:#131a22;--card2:#1a232e;--line:#243040;--tx:#e8eef4;--mu:#8a97a6;--ac:#3ddc97;--ac2:#22b8cf;--bad:#ff6b6b;--warn:#ffc857}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -66,6 +67,14 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const weekStart=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
 const dayName=s=>new Date(s+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
 
+/* ============ Nube (Supabase): login con Google + datos por usuario + IA con key oculta ============ */
+/* Completá estos dos valores (son públicos por diseño) cuando tengas tu proyecto Supabase. Ver SETUP-LOGIN.md */
+const CFG={url:'https://ljtlfoniadmhuvoepaxp.supabase.co',key:'sb_publishable_CZJ01WKKvFLewkIsH7MyQg_CCICPFvN',fn:'smart-worker'};
+const CLOUD=!!(CFG.url&&CFG.key&&window.supabase);
+let sb=null,USER=null,guest=false,KEY='state',sync='',pushT=null;
+const syncTxt=()=>CLOUD&&USER?(sync==='error'?' · ⚠️ sin sincronizar':sync==='ok'?' · ☁️ guardado':''):'';
+const updateSync=()=>{const e=document.querySelector('#syncI');if(e)e.textContent=syncTxt()};
+
 /* ============ Almacenamiento (IndexedDB, todo local) ============ */
 const DB={
   open(){return new Promise((res,rej)=>{const r=indexedDB.open('outgym',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
@@ -73,7 +82,36 @@ const DB={
   async set(k,v){try{const db=await this.open();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){localStorage.setItem(k,JSON.stringify(v))}}
 };
 let S, tab='hoy', modal=null, tmp={};
-const save=()=>DB.set('state',S);
+async function save(){if(CLOUD&&USER)S._ts=Date.now();await DB.set(KEY,S);queuePush()}
+function queuePush(){if(!CLOUD||!USER)return;clearTimeout(pushT);pushT=setTimeout(push,1200)}
+async function push(){
+  if(!USER||!S)return;
+  const d=JSON.parse(JSON.stringify(S));if(d.profile)delete d.profile.apiKey;
+  try{const{error}=await sb.from('user_data').upsert({user_id:USER.id,data:d,updated_at:new Date(S._ts||Date.now()).toISOString()});if(error)throw error;sync='ok'}catch(e){sync='error'}
+  updateSync();
+}
+async function loadCloud(){
+  KEY='state:'+USER.id;
+  const local=await DB.get(KEY);let cloud=null,failed=false;
+  try{const{data,error}=await sb.from('user_data').select('data,updated_at').eq('user_id',USER.id).maybeSingle();if(error)throw error;cloud=data}catch(e){failed=true}
+  if(cloud){
+    const ct=Date.parse(cloud.updated_at),lt=(local&&local._ts)||0;
+    S=Object.assign(blank(),lt>ct?local:cloud.data);if(lt>ct)queuePush();sync='ok';
+  }else if(failed){S=Object.assign(blank(),local||{});sync='error'}
+  else{
+    const legacy=await DB.get('state');
+    if(local&&local.profile)S=Object.assign(blank(),local);
+    else if(legacy&&legacy.profile&&confirm('Encontré datos guardados en este dispositivo. ¿Los importo a tu cuenta de Google?')){S=Object.assign(blank(),legacy);legacy.profile.apiKey='';await DB.set('state',legacy)}
+    else S=blank();
+    if(S.profile)await save();
+  }
+  if(S.profile&&S.profile.apiKey){S.profile.apiKey='';await save()}
+}
+async function boot(){
+  if(CLOUD&&USER)await loadCloud();
+  else{KEY='state';S=Object.assign(blank(),await DB.get('state')||{})}
+  render();
+}
 const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[]});
 
 /* ============ Cálculos ============ */
@@ -204,11 +242,18 @@ function watchForm(){return `<h2 style="margin-top:0">⌚ Importar del Apple Wat
 async function finishWatch(t){if(!applyWatch(t)){alert('No encontré datos del Atajo (el texto debe empezar con OUTGYM|).');return}await save();close()}
 
 /* ============ IA opcional (tu propia API key, se guarda sólo en tu navegador) ============ */
-const hasAI=()=>!!(P()&&P().apiKey);
+const hasAI=()=>CLOUD?!!USER:!!(P()&&P().apiKey);
 async function ai(messages,system,max=1200){
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':P().apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:max,system,messages})});
-  if(!r.ok)throw new Error((await r.text()).slice(0,240));
-  const j=await r.json();return j.content.map(c=>c.text||'').join('');
+  let r;
+  if(CLOUD){
+    const{data}=await sb.auth.getSession();if(!data.session)throw new Error('Iniciá sesión de nuevo');
+    r=await fetch(CFG.url+'/functions/v1/'+(CFG.fn||'ai'),{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+data.session.access_token,apikey:CFG.key},body:JSON.stringify({messages,system,max_tokens:max})});
+  }else{
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':P().apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:max,system,messages})});
+  }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=j.error;throw new Error((e&&e.message)||(typeof e==='string'?e:'Error '+r.status))}
+  return j.content.map(c=>c.text||'').join('');
 }
 const imgBlock=u=>{const[h,b]=u.split(',');return{type:'image',source:{type:'base64',media_type:h.match(/:(.*?);/)[1],data:b}}};
 const jsonFrom=t=>JSON.parse(t.match(/\{[\s\S]*\}/)[0]);
@@ -288,7 +333,7 @@ function vHoy(){
   const t=today(),{m,p,why}=mood(),tg=targets(),st=streak(),lv=level(),ms=S.meals.filter(x=>x.d===t);
   const kc=Math.round(sum(ms,'kcal')),pr=Math.round(sum(ms,'p')),went=S.workouts.find(w=>w.d===t&&w.went),skipped=S.workouts.find(w=>w.d===t&&!w.went),nd=nextRoutineDay();
   const nextXp=Math.pow(lv,2)*6,prevXp=Math.pow(lv-1,2)*6,pct=clamp((xp()-prevXp)/(nextXp-prevXp)*100,0,100);
-  return `<div class="row sb"><div><h1>Hola, ${esc(P().name)} 👋</h1><div class="mu">${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</div></div><button class="sec sm" style="flex:none" data-act="profile">⚙️</button></div>
+  return `<div class="row sb"><div><h1>Hola, ${esc(P().name)} 👋</h1><div class="mu">${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}<span id="syncI">${syncTxt()}</span></div></div><button class="sec sm" style="flex:none" data-act="profile">⚙️</button></div>
   <div class="card hero">${avatar(m,st,muscles(),P().sex)}<h3>${esc(P().avName||'Rocky')} · Nivel ${lv}</h3>
    <div style="margin:4px 0 10px">${MOODTXT[m]}</div>
    ${(()=>{const e=Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v)[0];return e[1].v>=.15?`<div class="mu">💪 Tu punto fuerte: <b>${e[0]}</b></div>`:''})()}
@@ -370,13 +415,23 @@ function vCoach(){
   <div class="card"><h3>Consejos de hoy</h3>${advice().map(a=>`<div class="tip">${esc(a)}</div>`).join('')}</div>
   ${hasAI()?`<div class="card"><h3>Chatear con tu coach / nutricionista</h3><div id="chat">${S.chat.slice(-12).map(c=>`<div class="msg ${c.role==='user'?'u':'a'}">${esc(c.content)}</div>`).join('')||'<div class="mu">Preguntame lo que quieras: qué cenar, cómo progresar en press, cómo reemplazar una máquina...</div>'}</div>
    <div class="row" style="margin-top:8px"><textarea id="chatIn" rows="2" placeholder="Escribí tu pregunta...">${esc(tmp.draft||'')}</textarea><button data-act="send" style="flex:none" id="sendBtn">Enviar</button></div></div>`
-  :`<div class="card"><h3>Activá el chat con IA (opcional)</h3><p class="mu">La app ya funciona completa sin IA. Si querés que el coach analice fotos de comida y máquinas, y charle con vos, pegá tu API key de Anthropic en ⚙️ Perfil. La key queda sólo en tu navegador.</p><button class="sec" data-act="profile">Abrir perfil</button></div>`}`;
+  :`<div class="card"><h3>Activá el chat con IA (opcional)</h3><p class="mu">La app ya funciona completa sin IA. Si querés que el coach analice fotos de comida y máquinas, y charle con vos, ${CLOUD?'iniciá sesión con Google en ⚙️ Perfil.':'pegá tu API key de Anthropic en ⚙️ Perfil. La key queda sólo en tu navegador.'}</p><button class="sec" data-act="profile">Abrir perfil</button></div>`}`;
 }
 
 /* ============ Modales ============ */
 const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
+const keyBlock=(p,first)=>CLOUD
+  ?(USER?(first?'':`<div class="card" style="background:var(--card2)">☁️ Sesión: <b>${esc(USER.email)}</b><div class="mu">Tus datos se guardan en tu cuenta. La IA usa la key del servidor (no se ve acá).</div><button class="sec sm" data-act="logout" style="margin-top:8px">Cerrar sesión</button></div>`)
+    :`<button class="sec" data-act="login" style="width:100%;margin-top:12px">Entrar con Google para guardar en la nube y usar la IA</button>`)
+  :`<label>API key de Anthropic (opcional: análisis de fotos + chat)</label><input id="p_key" type="password" placeholder="sk-ant-..." value="${esc(p.apiKey||'')}"><div class="mu">Se guarda sólo en este navegador. Si la usás, tus fotos/consultas se envían a Anthropic.</div>`;
+const loginView=()=>`<main style="text-align:center;padding-top:30px"><h1 style="font-size:34px">Outgym 💪</h1><p class="mu">Tu entrenador personal y nutricionista</p>
+<div style="margin:10px 0">${avatar('happy',3,{pecho:{v:.3},espalda:{v:.3},piernas:{v:.3},hombros:{v:.5},brazos:{v:.4},core:{v:.3}},'m')}</div>
+<button style="width:100%;padding:14px" data-act="login">Entrar con Google</button>
+<div style="margin-top:10px"><button class="sec" data-act="guest" style="width:100%">Usar sin cuenta (sólo en este dispositivo)</button></div>
+<p class="mu" id="loginErr"></p></main>`;
 function profileForm(first){
-  const p=S.profile||{name:'',avName:'Rocky',sex:'m',age:30,height:175,weight:75,goal:'lose',act:1.375,days:4,notes:'',apiKey:''};
+  const gn=USER&&USER.user_metadata&&USER.user_metadata.full_name?USER.user_metadata.full_name.split(' ')[0]:'';
+  const p=S.profile||{name:gn,avName:'Rocky',sex:'m',age:30,height:175,weight:75,goal:'lose',act:1.375,days:4,notes:'',apiKey:''};
   return `<h2 style="margin-top:0">${first?'Bienvenido a Outgym 💪':'Tu perfil'}</h2>
   <label>Tu nombre</label><input id="p_name" value="${esc(p.name)}"><label>Nombre de tu avatar</label><input id="p_av" value="${esc(p.avName||'Rocky')}">
   <div class="grid2"><div><label>Sexo</label><select id="p_sex">${opt('m','Hombre',p.sex)}${opt('f','Mujer',p.sex)}</select></div><div><label>Edad</label><input id="p_age" type="number" value="${p.age}"></div>
@@ -385,8 +440,7 @@ function profileForm(first){
   <label>Actividad fuera del gym</label><select id="p_act">${opt(1.2,'Sedentario (oficina)',p.act)}${opt(1.375,'Ligera',p.act)}${opt(1.55,'Moderada',p.act)}${opt(1.725,'Muy activo / trabajo físico',p.act)}</select>
   <label>Días de gym por semana</label><select id="p_days">${[2,3,4,5,6].map(n=>opt(n,n,p.days)).join('')}</select>
   <label>Lesiones, límites o cosas que hacés (running, fútbol...)</label><textarea id="p_notes" rows="2">${esc(p.notes)}</textarea>
-  <label>API key de Anthropic (opcional: análisis de fotos + chat)</label><input id="p_key" type="password" placeholder="sk-ant-..." value="${esc(p.apiKey||'')}">
-  <div class="mu">Se guarda sólo en este navegador. Si la usás, tus fotos/consultas se envían a Anthropic.</div>
+${keyBlock(p,first)}
   <div class="row" style="margin-top:14px"><button data-act="saveProfile" data-first="${first?1:0}">Guardar</button>${first?'':'<button class="sec" data-act="close">Cerrar</button>'}</div>
   ${first?'':`<h3 style="margin-top:18px">Copia de seguridad</h3><div class="row"><button class="sec" data-act="export">⬇️ Exportar datos</button><label class="btn sec" style="margin:0;color:var(--tx)">⬆️ Importar<input type="file" accept=".json" id="imp" class="hide"></label></div>`}`;
 }
@@ -428,6 +482,7 @@ function sessionForm(){
 /* ============ Render ============ */
 function render(){
   const y=window.scrollY;
+  if(CLOUD&&!USER&&!guest){app.innerHTML=loginView();return}
   if(!S.profile){app.innerHTML=`<main>${profileForm(true)}</main>`;return}
   const V={hoy:vHoy,comida:vComida,entreno:vEntreno,gym:vGym,progreso:vProgreso,coach:vCoach};
   app.innerHTML=`<main>${V[tab]()}</main><nav><div>${tabs.map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}"><span>${i}</span>${t}</button>`).join('')}</div></nav>${modal?`<div class="ov"><div class="md">${modal}</div></div>`:''}`;
@@ -446,10 +501,13 @@ function startSession(i){
 const A={
   tab:d=>{tab=d.v;render();window.scrollTo(0,0)},
   close:()=>close(),
+  login:async()=>{const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error){const e=$('#loginErr');if(e)e.textContent=error.message;else alert(error.message)}},
+  logout:async()=>{if(!confirm('¿Cerrar sesión?'))return;await sb.auth.signOut();USER=null;S=blank();KEY='state';modal=null;guest=false;await DB.set('guest',0);render()},
+  guest:async()=>{guest=true;await DB.set('guest',1);await boot()},
   profile:()=>open(profileForm(false)),
   saveProfile:async d=>{
     const first=d.first==='1',prev=S.profile||{};
-    const p={name:val('p_name').trim()||'Campeón',avName:val('p_av').trim()||'Rocky',sex:val('p_sex'),age:+val('p_age')||30,height:+val('p_h')||175,weight:+val('p_w')||75,goal:val('p_goal'),act:+val('p_act'),days:+val('p_days'),notes:val('p_notes'),apiKey:val('p_key').trim()};
+    const p={name:val('p_name').trim()||'Campeón',avName:val('p_av').trim()||'Rocky',sex:val('p_sex'),age:+val('p_age')||30,height:+val('p_h')||175,weight:+val('p_w')||75,goal:val('p_goal'),act:+val('p_act'),days:+val('p_days'),notes:val('p_notes'),apiKey:$('#p_key')?val('p_key').trim():(prev.apiKey||'')};
     S.profile=p;
     if(first||!S.weights.length||S.weights[S.weights.length-1].kg!==p.weight)S.weights=S.weights.filter(w=>w.d!==today()).concat({d:today(),kg:p.weight});
     if(first)S.routine=buildRoutine();
@@ -534,7 +592,15 @@ document.addEventListener('change',async e=>{
 });
 
 /* ============ Inicio ============ */
-(async()=>{S=Object.assign(blank(),await DB.get('state')||{});render()})();
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState!=='visible'||!CLOUD||!USER||modal||!S)return;
+  try{const{data}=await sb.from('user_data').select('data,updated_at').eq('user_id',USER.id).maybeSingle();
+    if(data&&Date.parse(data.updated_at)>(S._ts||0)+1000){S=Object.assign(blank(),data.data);S._ts=Date.parse(data.updated_at);await DB.set(KEY,S);render()}}catch(e){}
+});
+(async()=>{
+  if(CLOUD){sb=supabase.createClient(CFG.url,CFG.key);const{data}=await sb.auth.getSession();USER=data.session?data.session.user:null;guest=!!(await DB.get('guest'))}
+  await boot();
+})();
 </script>
 </body>
 </html>
