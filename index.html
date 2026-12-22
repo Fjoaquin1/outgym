@@ -86,6 +86,8 @@ nav button.on::before{content:"";position:absolute;top:-1px;left:32%;right:32%;h
 .feat{display:grid;gap:12px;margin:26px 0 30px}.feat div{display:flex;gap:12px;align-items:center;color:var(--tx);font-size:14.5px}
 .feat .ic{color:var(--ac);width:20px;height:20px}
 .gbtn{width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;padding:14px;gap:12px;font-size:15px}
+.planrow{padding:11px 0;border-top:1px solid var(--line)}.planrow.first{border-top:0}
+.pd{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1}.planrow.today .pd,.planrow.today .eyebrow{color:var(--ac)}
 @media(max-width:420px){.avwrap{width:118px}.hero2{gap:12px}}
 </style>
 </head>
@@ -107,6 +109,7 @@ const weekStart=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDa
 const dayName=s=>new Date(s+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
 
 const IC={"triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>", "chart-line": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/> <path d=\"m19 9-5 5-4-4-3 3\"/>", "wine": "<path d=\"M8 22h8\"/> <path d=\"M7 10h10\"/> <path d=\"M12 15v7\"/> <path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5\"/>", "beef": "<path d=\"M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3\"/> <path d=\"m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5\"/> <circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\"/>", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "bed": "<path d=\"M2 4v16\"/> <path d=\"M2 8h18a2 2 0 0 1 2 2v10\"/> <path d=\"M2 17h20\"/> <path d=\"M6 8v9\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/> <circle cx=\"12\" cy=\"7\" r=\"4\"/>", "cloud-check": "<path d=\"m17 15-5.5 5.5L9 18\"/> <path d=\"M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327\"/>", "clipboard-paste": "<path d=\"M12 14h8\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v2.37\"/> <path d=\"m17 17 3-3-3-3\"/> <path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>", "brain": "<path d=\"M12 18V5\"/> <path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/> <path d=\"M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294\"/> <path d=\"M17.996 5.125a4 4 0 0 1 2.526 5.77\"/> <path d=\"M18 18a4 4 0 0 0 2-7.465\"/> <path d=\"M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517\"/> <path d=\"M6 18a4 4 0 0 1-2-7.465\"/> <path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\"/>", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/> <path d=\"M20 2v4\"/> <path d=\"M22 4h-4\"/> <circle cx=\"4\" cy=\"20\" r=\"2\"/>", "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\"/>", "x": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>", "cigarette": "<path d=\"M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14\"/> <path d=\"M18 8c0-2.5-2-2.5-2-5\"/> <path d=\"M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/> <path d=\"M22 8c0-2.5-2-2.5-2-5\"/> <path d=\"M7 12v4\"/>", "meh": "<path d=\"M15 10V9\"/> <path d=\"M8 16h8\"/> <path d=\"M9 10V9\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "log-out": "<path d=\"m16 17 5-5-5-5\"/> <path d=\"M21 12H9\"/> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/> <path d=\"M7 2v20\"/> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\"/>", "download": "<path d=\"M12 15V3\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/> <path d=\"m7 10 5 5 5-5\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m16 9-5.5 5.5L8 12\"/>", "image-plus": "<path d=\"M16 5h6\"/> <path d=\"M19 2v6\"/> <path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"/> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/>", "frown": "<path d=\"M15 10V9\"/> <path d=\"M9 10V9\"/> <path d=\"M9 16a5 5 0 0 1 6 0\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "flame-kindling": "<path d=\"M12 2c1 3 2.5 3.5 3.5 4.5A5 5 0 0 1 17 10a5 5 0 1 1-10 0c0-.3 0-.6.1-.9a2 2 0 1 0 3.3-2C8 4.5 11 2 12 2\"/> <path d=\"m5 22 14-4\"/> <path d=\"m5 18 14 4\"/>", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/> <path d=\"M4 22h16\"/> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>", "plus": "<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "watch": "<path d=\"M12 10v2.2l1.6 1\"/> <path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\"/> <path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\"/> <circle cx=\"12\" cy=\"12\" r=\"6\"/>", "scale": "<path d=\"M12 3v18\"/> <path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/> <path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/> <path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/> <path d=\"M7 21h10\"/>", "wand-sparkles": "<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/> <path d=\"m14 7 3 3\"/> <path d=\"M5 6v4\"/> <path d=\"M19 14v4\"/> <path d=\"M10 2v2\"/> <path d=\"M7 8H3\"/> <path d=\"M21 16h-4\"/> <path d=\"M11 3H9\"/>", "smile": "<path d=\"M15 10V9\"/> <path d=\"M16.472 15a6 6 0 0 1-8.943 0\"/> <path d=\"M9 10V9\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>", "cloud-off": "<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/> <path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/> <path d=\"m2 2 20 20\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/> <path d=\"m15 5 4 4\"/>", "trash-2": "<path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/> <path d=\"m2.5 21.5 1.4-1.4\"/> <path d=\"m20.1 3.9 1.4-1.4\"/> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/> <path d=\"m9.6 14.4 4.8-4.8\"/>", "pill": "<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7\"/> <path d=\"m8.5 8.5 7 7\"/>", "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>", "upload": "<path d=\"M12 3v12\"/> <path d=\"m17 8-5-5-5 5\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>", "timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/> <circle cx=\"12\" cy=\"14\" r=\"8\"/>", "heart-pulse": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>", "trending-up": "<path d=\"M16 7h6v6\"/> <path d=\"m22 7-8.5 8.5-5-5L2 17\"/>"};
+Object.assign(IC,{"chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>", "calendar-days": "<path d=\"M8 2v3\"/> <path d=\"M16 2v3\"/> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/> <path d=\"M3 9h18\"/> <path d=\"M8 13h.01\"/> <path d=\"M12 13h.01\"/> <path d=\"M16 13h.01\"/> <path d=\"M8 17h.01\"/> <path d=\"M12 17h.01\"/> <path d=\"M16 17h.01\"/>"});
 const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 const paint=h=>{app.innerHTML=h.replace(/\{\{([\w-]+)\}\}/g,(_,n)=>ic(n))};
 const GSVG='<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -156,7 +159,7 @@ async function boot(){
   else{KEY='state';S=Object.assign(blank(),await DB.get('state')||{})}
   render();
 }
-const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[],wellness:{}});
+const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[],wellness:{},fluids:[],plan:{}});
 
 /* ============ Cálculos ============ */
 const P=()=>S.profile;
@@ -185,7 +188,7 @@ function recovery(){
   const t=today(),w=well(t);if(!w||w.sleepH==null)return null;
   const y=addDays(t,-1);
   const sleepPts=Math.min(w.sleepH,8)/8*30+((w.sleepQ||3)-1)/4*10;
-  const stressPts=(5-(w.stress||3))/4*12, waterPts=Math.min(w.water||0,8)/8*8;
+  const stressPts=(5-(w.stress||3))/4*12, waterPts=Math.min(waterMl(t)/waterGoal(),1)*8;
   const napPts=w.nap?(w.nap<=45?5:w.nap<=90?2:0):0;
   const clean=(gramsOn(y)===0&&!(w.cig>0))?5:0;
   const alc=Math.min(20,gramsOn(y)/4+gramsOn(t)/8), cig=Math.min(10,(w.cig||0)*0.8), pain=(w.pain&&w.pain.trim())?5:0;
@@ -194,7 +197,16 @@ function recovery(){
   return{sc,...k};
 }
 const fxNow=()=>{const w=well(today());return{bags:!!(w&&w.sleepH!=null&&w.sleepH<6),cig:!!(w&&w.cig>=1)}};
-const wellTxt=()=>{const w=well(today()),r=recovery();return w?`Chequeo de hoy: sueño ${w.sleepH??'?'} h (calidad ${w.sleepQ||'?'}/5), siesta ${w.nap||0} min, cigarrillos ${w.cig||0}, agua ${w.water||0} vasos, estrés ${w.stress||'?'}/5${w.pain?', molestias: '+w.pain:''}${r?'. Recuperación '+r.sc+'/100.':'.'}`:'Sin chequeo de bienestar hoy.'};
+const wellTxt=()=>{const w=well(today()),r=recovery();return w?`Chequeo de hoy: sueño ${w.sleepH??'?'} h (calidad ${w.sleepQ||'?'}/5), siesta ${w.nap||0} min, cigarrillos ${w.cig||0}, agua ${fmtL(waterMl(today()))} de ${fmtL(waterGoal())}, cafeína ${cafMg(today())} mg, azúcar de bebidas ${sugG(today())} g, estrés ${w.stress||'?'}/5${w.pain?', molestias: '+w.pain:''}${r?'. Recuperación '+r.sc+'/100.':'.'}`:'Sin chequeo de bienestar hoy.'};
+const FLUIDS={'Agua':{ml:250,caf:0,sug:0,w:1},'Agua con gas':{ml:330,caf:0,sug:0,w:1},'Café':{ml:200,caf:40,sug:0},'Té':{ml:250,caf:20,sug:0},'Mate':{ml:300,caf:30,sug:0},'Gaseosa':{ml:350,caf:10,sug:10.6},'Jugo':{ml:250,caf:0,sug:9},'Bebida deportiva':{ml:500,caf:0,sug:6},'Energizante':{ml:250,caf:32,sug:11},'Leche':{ml:250,caf:0,sug:0},'Otra':{ml:250,caf:0,sug:0}};
+const fluidsOn=d=>(S.fluids||[]).filter(x=>x.d===d);
+const isW=x=>!!(FLUIDS[x.type]&&FLUIDS[x.type].w);
+const waterMl=d=>{const f=fluidsOn(d),lw=well(d);return f.filter(isW).reduce((s,x)=>s+x.ml,0)+(!f.length&&lw&&lw.water?lw.water*250:0)};
+const cafMg=d=>Math.round(fluidsOn(d).reduce((s,x)=>s+x.ml/100*((FLUIDS[x.type]||{}).caf||0),0));
+const sugG=d=>Math.round(fluidsOn(d).reduce((s,x)=>s+x.ml/100*((FLUIDS[x.type]||{}).sug||0),0));
+const otherMl=d=>fluidsOn(d).filter(x=>!isW(x)).reduce((s,x)=>s+x.ml,0);
+const waterGoal=()=>{const t=S.workouts.some(w=>w.went&&w.d===today());return Math.round((lastWeight()*35+(t?500:0))/50)*50};
+const fmtL=ml=>(ml/1000).toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+' L';
 function xp(){return S.workouts.filter(w=>w.went).length*10+S.meals.filter(m=>m.score>=7).length*2}
 const level=()=>Math.floor(Math.sqrt(xp()/6))+1;
 function mood(){
@@ -400,8 +412,11 @@ function advice(){
     if(wl.sleepH!=null&&wl.sleepH<6)out.push(`Dormiste ${wl.sleepH} h: con menos de 6 h baja el rendimiento y sube el hambre. Hoy acostate temprano.`);
     if(wl.cig>=1)out.push(`Fumaste ${wl.cig} hoy: cada cigarrillo reduce el oxígeno y la recuperación. Si querés dejarlo, bajá de a poco y contame cómo te va.`);
     if(wl.nap>90)out.push('Siesta larga: puede arruinarte el sueño de la noche. Probá que no pase de 30 min.');
-    if((wl.water||0)<4&&new Date().getHours()>=16)out.push(`Tomaste ${wl.water||0} vasos de agua. Apuntá a 8 o más, sobre todo si entrenás.`);
   }
+  const wm=waterMl(t),wg=waterGoal();
+  if(wm<wg*0.5&&new Date().getHours()>=16)out.push(`Llevás ${fmtL(wm)} de agua y tu meta de hoy es ${fmtL(wg)}. Tomá un vaso ahora y repartí el resto.`);
+  if(cafMg(t)>400)out.push(`Ya sumás ${cafMg(t)} mg de cafeína hoy (límite orientativo: 400 mg). Cortá por hoy para dormir mejor.`);
+  if(sugG(t)>50)out.push(`Tus bebidas suman ${sugG(t)} g de azúcar hoy. La OMS recomienda menos de 50 g por día en total.`);
   if(rc)out.unshift(`Recuperación ${rc.sc}/100 (${rc.t}): ${rc.s}`);
   const pr=sum(ms,'p'),kc=sum(ms,'kcal');
   if(ms.length&&pr<tg.prot*0.6&&new Date().getHours()>=16)out.push(`Proteína baja hoy (${Math.round(pr)}g de ${tg.prot}g). Sumá huevos, pollo, atún, yogur griego o legumbres.`);
@@ -420,10 +435,33 @@ function ring(pct,color,val,label,sub){
   const r=30,c=2*Math.PI*r,o=c*(1-clamp(pct,0,100)/100);
   return `<div class="ringbox"><svg viewBox="0 0 80 80" width="86" height="86"><circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--card2)" stroke-width="7"/><circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 40 40)"/><text x="40" y="45.5" text-anchor="middle" class="ringv">${val}</text></svg><div class="eyebrow" style="margin-top:8px">${label}</div><div class="mu">${sub}</div></div>`;
 }
+function hydCard(){
+  const t=today(),wm=waterMl(t),wg=waterGoal(),pct=clamp(wm/wg*100,0,100);
+  return `<div class="card"><div class="row sb" style="align-items:flex-start"><div><div class="eyebrow">Hidratación</div><div class="big" style="margin-top:4px">${fmtL(wm)}<span class="mu" style="font-weight:500"> / ${fmtL(wg)}</span></div></div><button class="sec sm" style="flex:none" data-act="fluids">{{plus}}Otra bebida</button></div>
+  <div class="bar" style="margin:12px 0"><i style="width:${pct}%;background:var(--info)"></i></div>
+  <div class="row"><button class="sec" data-act="addFluid" data-t="Agua" data-ml="250">+250 ml</button><button class="sec" data-act="addFluid" data-t="Agua" data-ml="500">+500 ml</button><button class="sec" data-act="addFluid" data-t="Agua" data-ml="1000">+1 L</button></div>
+  ${cafMg(t)||sugG(t)||otherMl(t)?`<div class="chips" style="margin-top:12px">${cafMg(t)?`<span class="chip">Cafeína ${cafMg(t)} mg</span>`:''}${sugG(t)?`<span class="chip">Azúcar ${sugG(t)} g</span>`:''}${otherMl(t)?`<span class="chip">Otras bebidas ${fmtL(otherMl(t))}</span>`:''}</div>`:''}</div>`;
+}
+function fluidsForm(){
+  const t=today(),wm=waterMl(t),wg=waterGoal(),pct=clamp(wm/wg*100,0,100),list=fluidsOn(t).slice().reverse();
+  return `<h2>Hidratación</h2><div class="mu">Meta de hoy: ${fmtL(wg)} (35 ml por kg${S.workouts.some(w=>w.went&&w.d===t)?' + 500 ml por entrenar':''})</div>
+  <div class="card" style="margin:12px 0"><div class="row sb"><div style="flex:1"><div class="big">${fmtL(wm)}</div><div class="mu">de agua</div></div><div style="flex:1;text-align:right"><div class="mu">Cafeína ${cafMg(t)} mg</div><div class="mu">Azúcar ${sugG(t)} g</div><div class="mu">Otras bebidas ${fmtL(otherMl(t))}</div></div></div><div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:var(--info)"></i></div></div>
+  <h3>Agregar agua</h3><div class="grid3" style="margin-top:8px">${[[250,'250 ml'],[330,'330 ml'],[500,'500 ml'],[750,'750 ml'],[1000,'1 L'],[1500,'1,5 L']].map(([v,l])=>`<button class="sec" data-act="addFluid" data-t="Agua" data-ml="${v}">+ ${l}</button>`).join('')}</div>
+  <h3>Otra cantidad o bebida</h3><div class="grid2" style="margin-top:6px"><div><label>Tipo</label><select id="f_type" onchange="fluidPreset()">${Object.keys(FLUIDS).map(k=>opt(k,k,'')).join('')}</select></div><div><label>Cantidad (ml)</label><input id="f_ml" type="number" min="10" step="10" value="250"></div></div>
+  <button style="width:100%;margin-top:10px" data-act="addFluidCustom">Agregar</button>
+  <h3>Hoy</h3>${list.map(x=>`<div class="row sb" style="padding:5px 0"><span>${esc(x.type)} · ${x.ml} ml <span class="mu">${x.t||''}</span></span><button class="sec sm" style="flex:none" data-act="delFluid" data-id="${x.id}">{{x}}</button></div>`).join('')||'<div class="mu">Todavía no registraste nada.</div>'}
+  <button class="sec" style="width:100%;margin-top:16px" data-act="close">Listo</button>`;
+}
+function fluidPreset(){$('#f_ml').value=FLUIDS[$('#f_type').value].ml}
+function pushFluid(type,ml){(S.fluids=S.fluids||[]).push({id:uid(),d:today(),t:new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}),type,ml})}
+function waterBars(){
+  const t=today(),ds=Array.from({length:14},(_,i)=>addDays(t,i-13)),v=ds.map(d=>waterMl(d)/1000),goal=waterGoal()/1000,mx=Math.max(3,goal*1.3,...v),ly=86-goal/mx*62;
+  return `<svg viewBox="0 0 320 110" style="width:100%"><line x1="8" x2="312" y1="${ly}" y2="${ly}" stroke="#5aa9ff" stroke-dasharray="4 4" opacity=".6"/>${v.map((h,i)=>{const bh=h/mx*62;return `<rect x="${10+i*21.5}" y="${86-bh}" width="15" height="${bh}" rx="4" fill="${h>=goal?'#5aa9ff':h>=goal*.6?'#8fc4ff':h>0?'#34517a':'#232935'}"/><text x="${17.5+i*21.5}" y="102" text-anchor="middle" fill="#8a93a3" font-size="8">${ds[i].slice(8)}</text>`}).join('')}<text x="10" y="14" fill="#8a93a3" font-size="10">línea: meta ${goal.toFixed(1)} L</text></svg>`;
+}
 function recCard(){
   const t=today(),wl=well(t),rc=recovery();
   return `<div class="card"><div class="row sb" style="align-items:flex-start"><div style="flex:1"><div class="eyebrow">Chequeo de hoy</div>${rc?`<h3 style="color:${rc.c};margin:5px 0 2px">${rc.t}</h3><div class="mu">${rc.s}</div>`:'<h3 style="margin:5px 0 2px">Sin chequeo hoy</h3><div class="mu">Contame cómo dormiste y cómo venís (20 segundos) y te digo qué tan fuerte conviene entrenar.</div>'}</div><button class="sec sm" style="flex:none" data-act="well">{{moon}}${wl?'Editar':'Chequeo'}</button></div>
-  ${rc?`<div class="chips" style="margin-top:12px"><span class="chip">{{bed}}${wl.sleepH} h${wl.nap?' + '+wl.nap+' min siesta':''}</span><span class="chip">{{cigarette}}${wl.cig||0}</span><span class="chip">{{droplet}}${wl.water||0} vasos</span><span class="chip">{{wine}}${gramsOn(t)} g</span></div>`:''}</div>`;
+  ${rc?`<div class="chips" style="margin-top:12px"><span class="chip">{{bed}}${wl.sleepH} h${wl.nap?' + '+wl.nap+' min siesta':''}</span><span class="chip">{{cigarette}}${wl.cig||0}</span><span class="chip">{{droplet}}${fmtL(waterMl(t))}</span><span class="chip">{{wine}}${gramsOn(t)} g</span></div>`:''}</div>`;
 }
 function vHoy(){
   const t=today(),{m,p,why}=mood(),tg=targets(),st=streak(),lv=level(),ms=S.meals.filter(x=>x.d===t),rc=recovery();
@@ -438,9 +476,12 @@ function vHoy(){
     <div class="mu">Próximo nivel</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%;background:var(--warn)"></i></div></div></div>
   <div class="ringrow">${ring(rc?rc.sc:0,rc?rc.c:'var(--line)',rc?rc.sc:'—','Recuperación',rc?rc.t:'sin chequeo')}${ring(kc/tg.kcal*100,'var(--ac)',kc,'Calorías','de '+tg.kcal)}${ring(pr/tg.prot*100,'var(--info)',pr+'g','Proteína','de '+tg.prot+' g')}</div>
   ${recCard()}
+  ${hydCard()}
   <div class="card"><div class="eyebrow">Entrenamiento de hoy</div>
    ${went?`<h3 style="margin:6px 0 4px;color:var(--ac)">{{circle-check}} Entreno registrado${went.name?' · '+esc(went.name):''}</h3>${watchLine(went)}<button class="sec" style="margin-top:10px" data-act="startSession">Cargar detalle del entreno</button>`
-     :`<h3 style="margin:6px 0 4px">¿Fuiste al gym hoy?</h3>${nd?`<div class="mu">Sugerido: ${esc(nd.name)}</div>`:''}<div class="row" style="margin-top:12px"><button data-act="checkin" data-v="1">Fui</button><button class="sec" data-act="startSession">Fui y cargo series</button><button class="bad" data-act="checkin" data-v="0">${skipped?'No fui (anotado)':'No fui'}</button></div>`}</div>
+     :(()=>{const sg=suggestedWorkout();
+       if(sg&&!sg.rest)return `<h3 style="margin:6px 0 4px">${esc(sg.name)}</h3><div class="mu">${sg.exercises.length} ejercicios${sg.note?' · '+esc(sg.note):''}</div><div class="row" style="margin-top:12px"><button data-act="sugStart">{{play}}Aceptar y empezar</button><button class="sec" data-act="sugEdit">{{pencil}}Editar</button></div><div class="row" style="margin-top:8px"><button class="sec" data-act="checkin" data-v="1">Ya fui (sin detalle)</button><button class="bad" data-act="checkin" data-v="0">${skipped?'No fui (anotado)':'No fui'}</button></div>`;
+       return `<h3 style="margin:6px 0 4px">${sg&&sg.rest?'Descanso planificado':'¿Fuiste al gym hoy?'}</h3>${sg&&sg.rest?'<div class="mu">Hoy está en tu plan descansar. Si igual entrenás, cargalo.</div>':''}<div class="row" style="margin-top:12px"><button data-act="checkin" data-v="1">Fui</button><button class="sec" data-act="startSession">Fui y cargo series</button><button class="bad" data-act="checkin" data-v="0">${skipped?'No fui (anotado)':'No fui'}</button></div>`})()}</div>
   <div class="qa"><button data-act="addMeal">{{utensils}}Comida</button><button data-act="addDrink">{{wine}}Bebida</button><button data-act="watch">{{watch}}Watch</button><button data-act="startSession" data-i="free">{{dumbbell}}Entreno</button></div>
   <h2>Tu coach dice</h2>${advice().map(a=>`<div class="tip">${esc(a)}</div>`).join('')}`;
 }
@@ -462,12 +503,76 @@ function vComida(){
   <h2>Historial</h2>${S.meals.filter(m=>m.d!==t).slice(-15).reverse().map(m=>`<div class="mu" style="margin-top:6px">${dayName(m.d)}</div>`+row(m)).join('')||'<div class="mu">—</div>'}`;
 }
 
+const cloneEx=a=>(a||[]).map(e=>({name:e.name,sets:+e.sets||3,reps:String(e.reps||'10')}));
+const doneCount=()=>S.workouts.filter(w=>w.went&&w.exercises&&w.exercises.length).length;
+function suggestedWorkout(){
+  const t=today(),pl=S.plan&&S.plan[t];let base=null,src='',idx=null;
+  if(pl){
+    if(pl.rest)return{rest:true,name:'Descanso planificado',note:'Hoy tenés descanso en tu plan.',exercises:[],src:'plan'};
+    base={name:pl.name,exercises:cloneEx(pl.exercises)};src='plan';
+  }else if(S.routine.length){idx=doneCount()%S.routine.length;const r=S.routine[idx];base={name:r.name,exercises:cloneEx(r.exercises)};src='routine'}
+  if(!base)return null;
+  base.src=src;base.dayIdx=idx;
+  const rc=recovery();
+  if(rc&&rc.sc<30)return{name:'Descanso activo',note:`Tu recuperación es ${rc.sc}/100. En vez de "${base.name}", hacé movilidad y una caminata.`,exercises:[{name:'Caminata suave',sets:1,reps:'30 min'},{name:'Movilidad de cadera y hombros',sets:2,reps:'10 min'}],src:'adapted',adapted:true,base};
+  if(rc&&rc.sc<50){base.exercises=base.exercises.map(e=>({...e,sets:Math.max(2,e.sets-1)}));base.note=`Recuperación ${rc.sc}/100: bajé una serie por ejercicio. Dejá 2-3 repeticiones en reserva.`;base.adapted=true}
+  else if(rc&&rc.sc>=75)base.note=`Recuperación ${rc.sc}/100: buen día para subir cargas.`;
+  return base;
+}
+function sugCard(){
+  const sg=suggestedWorkout();
+  if(!sg)return `<div class="card"><div class="eyebrow">Sugerido para hoy</div><h3 style="margin:6px 0 4px">Armá tu rutina primero</h3><div class="mu">Cargá las máquinas de tu gym y generá una rutina para recibir sugerencias.</div></div>`;
+  if(sg.rest)return `<div class="card"><div class="eyebrow">Sugerido para hoy</div><h3 style="margin:6px 0 4px">${esc(sg.name)}</h3><div class="mu">${esc(sg.note)}</div><button class="sec" style="margin-top:12px" data-act="startSession" data-i="free">Entrenar igual</button></div>`;
+  return `<div class="card"><div class="eyebrow">Sugerido para hoy</div><h3 style="margin:6px 0 4px">${esc(sg.name)}</h3>${sg.note?`<div class="mu">${esc(sg.note)}</div>`:''}
+  <div style="margin:10px 0 14px">${sg.exercises.map(e=>`<div class="mu" style="color:var(--tx)">${esc(e.name)} <span class="mu">· ${e.sets}×${esc(e.reps)}</span></div>`).join('')}</div>
+  <div class="row"><button data-act="sugStart">{{play}}Aceptar y empezar</button><button class="sec" data-act="sugEdit">{{pencil}}Editar</button></div></div>`;
+}
+let planOff=0;
+const weekDays=off=>{const m=weekStart(addDays(today(),off*7));return Array.from({length:7},(_,i)=>addDays(m,i))};
+function planCard(){
+  const days=weekDays(planOff),t=today(),done=new Set(workDates());
+  const lab=planOff===0?'Esta semana':planOff===1?'Próxima semana':planOff===-1?'Semana pasada':days[0].slice(5)+' al '+days[6].slice(5);
+  return `<div class="card"><div class="row sb" style="margin-bottom:6px"><div><div class="eyebrow">Planificación</div><h3 style="margin-top:3px">${lab}</h3></div><div class="row" style="flex:none;gap:6px"><button class="sec sm" data-act="planPrev" aria-label="Semana anterior">{{chevron-left}}</button><button class="sec sm" data-act="planNext" aria-label="Semana siguiente">{{chevron-right}}</button></div></div>
+  ${days.map((d,i)=>{const p=S.plan&&S.plan[d],isT=d===t,wd=done.has(d);
+    return `<div class="row planrow ${i===0?'first':''} ${isT?'today':''}"><div style="flex:0 0 46px"><div class="eyebrow">${new Date(d+'T12:00').toLocaleDateString('es',{weekday:'short'}).replace('.','')}</div><div class="pd">${d.slice(8)}</div></div>
+    <div style="flex:1;min-width:0">${p?(p.rest?'<span class="mu">Descanso</span>':`<b>${esc(p.name)}</b><div class="mu">${(p.exercises||[]).length} ejercicios</div>`):'<span class="mu">Sin planificar</span>'}</div>
+    ${wd?'<span style="flex:none;color:var(--ac)">{{circle-check}}</span>':''}<button class="sec sm" style="flex:none" data-act="planDay" data-d="${d}" aria-label="Planificar">{{pencil}}</button></div>`}).join('')}
+  <button class="sec" style="width:100%;margin-top:12px" data-act="planAuto">{{calendar-days}}Auto-planificar la semana</button></div>`;
+}
+function planForm(d){
+  const p=S.plan&&S.plan[d];
+  return `<h2>${dayName(d)}</h2>${p?`<div class="mu">Actual: ${p.rest?'Descanso':esc(p.name)}</div>`:''}
+  <h3>Elegí una opción</h3><div style="display:grid;gap:8px;margin-top:10px">
+  ${S.routine.map((r,i)=>`<button class="sec" style="justify-content:flex-start" data-act="planSet" data-d="${d}" data-i="${i}">{{dumbbell}}${esc(r.name)}<span class="mu" style="margin-left:auto">${r.exercises.length} ej.</span></button>`).join('')}
+  <button class="sec" style="justify-content:flex-start" data-act="planCustom" data-d="${d}">{{pencil}}${p&&!p.rest?'Editar este entrenamiento':'Armar uno a mi gusto'}</button>
+  <button class="sec" style="justify-content:flex-start" data-act="planRest" data-d="${d}">{{moon}}Día de descanso</button>
+  ${p?`<button class="bad" data-act="planClear" data-d="${d}">Quitar del plan</button>`:''}</div>
+  <button class="sec" style="width:100%;margin-top:16px" data-act="close">Cerrar</button>`;
+}
+function edForm(){
+  const e=tmp.ed,T=e.target;
+  const title=T.type==='plan'?'Planificar entrenamiento':T.type==='routine'?'Editar día de rutina':'Entreno de hoy';
+  const btns=T.type==='sugg'
+    ?`<button data-act="edStart">{{play}}Empezar con estos cambios</button><button class="sec" data-act="edSavePlan">Guardar para hoy en mi plan</button>${T.src==='routine'&&!T.adapted?'<button class="sec" data-act="edSaveRoutine">Actualizar mi rutina</button>':''}`
+    :T.type==='routine'?`<button data-act="edSaveRoutine">Guardar cambios</button><button class="sec" data-act="edStart">{{play}}Empezar ahora</button>`
+    :`<button data-act="edSavePlan">Guardar en el plan</button>${T.date===today()?'<button class="sec" data-act="edStart">{{play}}Empezar ahora</button>':''}`;
+  return `<h2>${title}</h2>${e.note?`<div class="tip">${esc(e.note)}</div>`:''}
+  <label>Nombre</label><input id="ed_name" value="${esc(e.name)}" placeholder="Ej: Pecho y hombros">
+  <h3>Ejercicios</h3>
+  ${e.exercises.map((x,i)=>`<div class="card" style="background:var(--card2);padding:12px"><div class="row"><input data-ed="name" data-i="${i}" value="${esc(x.name)}" placeholder="Ejercicio"><button class="sec sm" style="flex:none" data-act="edRm" data-i="${i}" aria-label="Quitar">{{x}}</button></div>
+   <div class="grid2" style="margin-top:6px"><div><label>Series</label><input data-ed="sets" data-i="${i}" type="number" min="1" value="${x.sets}"></div><div><label>Repeticiones o tiempo</label><input data-ed="reps" data-i="${i}" value="${esc(x.reps)}" placeholder="10-12"></div></div></div>`).join('')}
+  <button class="sec" style="width:100%" data-act="edAdd">{{plus}}Agregar ejercicio</button>
+  <div style="display:grid;gap:8px;margin-top:16px">${btns}<button class="sec" data-act="close">Cancelar</button></div>`;
+}
+const edClean=()=>tmp.ed.exercises.filter(x=>x.name.trim()).map(x=>({name:x.name.trim(),sets:Math.max(1,+x.sets||1),reps:String(x.reps||'').trim()||'10'}));
 function vEntreno(){
   const wk=S.workouts.filter(w=>w.went).slice(-8).reverse();
   return `<h1>Entreno</h1>
+  <div style="margin-top:12px">${sugCard()}</div>
+  ${planCard()}
   <div class="card"><div class="row sb"><h3>Tu rutina</h3><button class="sm sec" style="flex:none" data-act="genRoutine">${S.routine.length?'Regenerar':'Generar'}</button></div>
    ${hasAI()?'<div class="mu">Con IA activada: se arma con tus máquinas y tu perfil.</div>':'<div class="mu">Se arma según las máquinas de tu gym, tu objetivo y días por semana.</div>'}
-   ${S.routine.length?S.routine.map((d,i)=>`<div class="card" style="background:var(--card2)"><div class="row sb"><b>Día ${i+1} · ${esc(d.name)}</b><button class="sm" style="flex:none" data-act="startSession" data-i="${i}">Empezar</button></div>
+   ${S.routine.length?S.routine.map((d,i)=>`<div class="card" style="background:var(--card2)"><div class="row sb"><b>Día ${i+1} · ${esc(d.name)}</b><div class="row" style="flex:none;gap:6px"><button class="sm sec" style="flex:none" data-act="routEdit" data-i="${i}">{{pencil}}Editar</button><button class="sm" style="flex:none" data-act="startSession" data-i="${i}">Empezar</button></div></div>
      ${d.exercises.map(e=>`<div class="mu">• ${esc(e.name)} — ${e.sets}×${e.reps}</div>`).join('')}</div>`).join(''):'<p class="mu">Primero cargá las máquinas de tu gym (pestaña "Mi gym") y generá tu rutina.</p>'}</div>
   <div class="row"><button class="sec" data-act="startSession" data-i="free">{{plus}} Entreno libre</button><button class="sec" data-act="watch">{{watch}} Importar Watch</button></div>
   <h2>Historial</h2>${wk.map(w=>`<div class="card"><div class="row sb"><b>${dayName(w.d)}${w.name?' · '+esc(w.name):''}</b><button class="sec sm" style="flex:none" data-act="delWork" data-id="${w.id}">{{x}}</button></div>
@@ -513,6 +618,7 @@ function vProgreso(){
   <div class="card"><h3>Alcohol por semana (gramos) {{wine}}</h3>${weeklyBars(w0=>Math.round(S.drinks.filter(d=>inWeek(d.d,w0)).reduce((s,x)=>s+gramsOf(x),0)),'#f08fc9')}
    <div class="mu">Esta semana: ${gramsWeek()} g de alcohol puro (~${Math.round(gramsWeek()/10)} tragos estándar)${gramsWeek()>100?' {{triangle-alert}} por encima de la referencia de bajo riesgo (~100 g/semana)':''}</div></div>
   <div class="card"><h3>Sueño (últimos 14 días) {{bed}}</h3>${sleepBars()}<div class="mu">${sleepAvgTxt()}</div></div>
+  <div class="card"><h3>Hidratación (últimos 14 días)</h3>${waterBars()}</div>
   <div class="card"><h3>Cigarrillos por semana {{cigarette}}</h3>${weeklyBars(w0=>Object.entries(S.wellness||{}).filter(([d])=>inWeek(d,w0)).reduce((s,[,v])=>s+(v.cig||0),0),'#9aa5b1')}</div>
   <div class="card"><h3>Patrones</h3>${insights().map(i=>`<div class="tip">${esc(i)}</div>`).join('')}</div>`;
 }
@@ -587,7 +693,7 @@ function wellForm(){
   const seg=(g,cur,labels)=>`<div class="seg">${labels.map((l,i)=>`<button class="sec ${cur===i+1?'on':''}" data-act="seg" data-g="${g}" data-v="${i+1}">${l}</button>`).join('')}</div>`;
   return `<h2 style="margin-top:0">{{moon}} Chequeo de hoy</h2>
   <div class="grid2"><div><label>Horas dormidas anoche</label><input id="w_sleep" type="number" step="0.5" min="0" max="16" value="${w.sleepH??''}" placeholder="7.5"></div><div><label>Siesta (minutos)</label><input id="w_nap" type="number" min="0" value="${w.nap??''}" placeholder="0"></div>
-  <div><label>Cigarrillos hoy</label><input id="w_cig" type="number" min="0" value="${w.cig??''}" placeholder="0"></div><div><label>Agua (vasos de 250 ml)</label><input id="w_water" type="number" min="0" value="${w.water??''}" placeholder="8"></div></div>
+  <div><label>Cigarrillos hoy</label><input id="w_cig" type="number" min="0" value="${w.cig??''}" placeholder="0"></div><div><label>Agua de hoy</label><div class="mu" style="padding:11px 0">${fmtL(waterMl(today()))} · se carga en Hoy</div></div></div>
   <label>Calidad del sueño</label>${seg('sleepQ',tmp.w.sleepQ,['1','2','3','4','5'])}
   <label>Estrés hoy (1 tranquilo · 5 muy estresado)</label>${seg('stress',tmp.w.stress,['1','2','3','4','5'])}
   <label>Dolor o molestias</label><input id="w_pain" value="${esc(w.pain||'')}" placeholder="Ej: rodilla derecha (vacío si no hay)">
@@ -598,6 +704,7 @@ function sessionForm(){
   const s=tmp.session;
   return `<h2 style="margin-top:0">${esc(s.name||'Entreno libre')}</h2>
   ${s.exercises.map((e,i)=>{const ls=lastSets(e.name);return `<div class="card" style="background:var(--card2)"><div class="row sb"><b>${esc(e.name)}</b><button class="sec sm" style="flex:none" data-act="rmEx" data-i="${i}">{{x}}</button></div>
+   ${e.tgt?`<div class="mu">Objetivo: ${esc(e.tgt)}</div>`:''}
    ${ls?`<div class="mu">Última vez: ${ls.map(x=>`${x.kg||0}×${x.reps}`).join(', ')}</div>`:''}
    ${e.sets.map((st,j)=>`<div class="set"><span class="mu">${j+1}</span><input type="number" step="0.5" placeholder="kg" value="${st.kg}" data-s="kg" data-i="${i}" data-j="${j}"><input type="number" placeholder="reps" value="${st.reps}" data-s="reps" data-i="${i}" data-j="${j}"></div>`).join('')}
    <button class="sec sm" data-act="addSet" data-i="${i}">+ serie</button></div>`}).join('')}
@@ -617,11 +724,8 @@ function render(){
 const open=h=>{modal=h;render()}, close=()=>{modal=null;tmp.photo=null;render()};
 const val=id=>$('#'+id).value;
 function resize(file,max=800){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(file)})}
-function startSession(i){
-  let s={name:'',exercises:[]};
-  if(i!==undefined&&i!=='free'&&S.routine[+i]){const d=S.routine[+i];s={name:d.name,exercises:d.exercises.map(e=>({name:e.name,sets:Array.from({length:+e.sets||3},()=>({kg:'',reps:''}))}))}}
-  tmp.session=s;open(sessionForm());
-}
+function startFrom(o){tmp.session={name:o.name||'',exercises:o.exercises.map(e=>({name:e.name,tgt:(e.sets&&e.reps)?e.sets+'×'+e.reps:'',sets:Array.from({length:+e.sets||3},()=>({kg:'',reps:''}))}))};open(sessionForm())}
+function startSession(i){if(i!==undefined&&i!=='free'&&S.routine[+i])return startFrom(S.routine[+i]);tmp.session={name:'',exercises:[]};open(sessionForm())}
 
 /* ============ Acciones ============ */
 const A={
@@ -696,10 +800,36 @@ const A={
   seg:(d,b)=>{tmp.w[d.g]=+d.v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))},
   saveWell:async()=>{
     const n=id=>{const v=$('#'+id).value;return v===''?null:+v};
-    const o={sleepH:n('w_sleep'),nap:n('w_nap'),cig:n('w_cig'),water:n('w_water'),sleepQ:tmp.w.sleepQ,stress:tmp.w.stress,pain:$('#w_pain').value.trim()};
+    const o={sleepH:n('w_sleep'),nap:n('w_nap'),cig:n('w_cig'),water:(well(today())||{}).water??null,sleepQ:tmp.w.sleepQ,stress:tmp.w.stress,pain:$('#w_pain').value.trim()};
     Object.keys(o).forEach(k=>{if(o[k]===null||o[k]==='')delete o[k]});
     S.wellness=S.wellness||{};S.wellness[today()]=o;await save();close();
   },
+  sugStart:()=>{const sg=suggestedWorkout();if(sg&&sg.exercises.length)startFrom(sg)},
+  sugEdit:()=>{const sg=suggestedWorkout();if(!sg||!sg.exercises.length)return;tmp.ed={name:sg.name,note:sg.note,exercises:cloneEx(sg.exercises),target:{type:'sugg',date:today(),dayIdx:sg.dayIdx,src:sg.src,adapted:!!sg.adapted}};open(edForm())},
+  routEdit:d=>{const r=S.routine[+d.i];tmp.ed={name:r.name,exercises:cloneEx(r.exercises),target:{type:'routine',i:+d.i}};open(edForm())},
+  edAdd:()=>{tmp.ed.exercises.push({name:'',sets:3,reps:'10'});open(edForm())},
+  edRm:d=>{tmp.ed.exercises.splice(+d.i,1);open(edForm())},
+  edStart:()=>{const ex=edClean();if(!ex.length){alert('Agregá al menos un ejercicio');return}startFrom({name:tmp.ed.name,exercises:ex})},
+  edSaveRoutine:async()=>{const ex=edClean();if(!ex.length){alert('Agregá al menos un ejercicio');return}const T=tmp.ed.target,i=T.type==='routine'?T.i:T.dayIdx;if(i==null)return;S.routine[i]={name:tmp.ed.name.trim()||S.routine[i].name,exercises:ex};await save();close()},
+  edSavePlan:async()=>{const ex=edClean();if(!ex.length){alert('Agregá al menos un ejercicio');return}S.plan=S.plan||{};S.plan[tmp.ed.target.date]={name:tmp.ed.name.trim()||'Entreno',exercises:ex};await save();close()},
+  planPrev:()=>{planOff--;render()},planNext:()=>{planOff++;render()},
+  planDay:d=>open(planForm(d.d)),
+  planSet:async d=>{const r=S.routine[+d.i];S.plan=S.plan||{};S.plan[d.d]={name:r.name,exercises:cloneEx(r.exercises)};await save();close()},
+  planRest:async d=>{S.plan=S.plan||{};S.plan[d.d]={rest:true};await save();close()},
+  planClear:async d=>{if(S.plan)delete S.plan[d.d];await save();close()},
+  planCustom:d=>{const p=S.plan&&S.plan[d.d];tmp.ed=p&&!p.rest?{name:p.name,exercises:cloneEx(p.exercises),target:{type:'plan',date:d.d}}:{name:'',exercises:[{name:'',sets:3,reps:'10'}],target:{type:'plan',date:d.d}};open(edForm())},
+  planAuto:async()=>{
+    if(!S.routine.length){alert('Primero generá tu rutina (más abajo en esta pantalla).');return}
+    const pat={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]}[clamp(+P().days||3,2,6)],days=weekDays(planOff),t=today();
+    if(days.some(d=>d>=t&&S.plan&&S.plan[d])&&!confirm('Esto reemplaza lo que ya planificaste en los días que quedan de esa semana. ¿Seguir?'))return;
+    S.plan=S.plan||{};let k=doneCount();
+    days.forEach((d,i)=>{if(d<t)return;if(pat.includes(i)){const r=S.routine[k%S.routine.length];k++;S.plan[d]={name:r.name,exercises:cloneEx(r.exercises)}}else S.plan[d]={rest:true}});
+    await save();render();
+  },
+  fluids:()=>open(fluidsForm()),
+  addFluid:async d=>{pushFluid(d.t,+d.ml);await save();if(modal)open(fluidsForm());else render()},
+  addFluidCustom:async()=>{const ml=+val('f_ml');if(!ml||ml<10)return;pushFluid(val('f_type'),ml);await save();open(fluidsForm())},
+  delFluid:async d=>{S.fluids=S.fluids.filter(x=>x.id!==d.id);await save();open(fluidsForm())},
   addDrink:()=>openDrink(),
   saveDrink:async()=>{const n=Math.max(1,+val('d_n')||1),ml=+val('d_ml')||0,abv=+val('d_abv')||0;S.drinks.push({id:uid(),d:today(),type:val('d_type').split(' (')[0],n,ml,abv,g:Math.round(n*ml*abv/100*0.789)});await save();close()},
   delDrink:async d=>{S.drinks=S.drinks.filter(x=>x.id!==d.id);await save();openDrink()},
@@ -718,6 +848,8 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.s)tmp.session.exercises[+t.dataset.i].sets[+t.dataset.j][t.dataset.s]=t.value;
   if(t.id==='chatIn')tmp.draft=t.value;
+  if(t.dataset.ed&&tmp.ed)tmp.ed.exercises[+t.dataset.i][t.dataset.ed]=t.dataset.ed==='sets'?(+t.value||1):t.value;
+  if(t.id==='ed_name'&&tmp.ed)tmp.ed.name=t.value;
 });
 document.addEventListener('change',async e=>{
   const t=e.target,f=t.files&&t.files[0];
