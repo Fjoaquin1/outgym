@@ -112,7 +112,7 @@ async function boot(){
   else{KEY='state';S=Object.assign(blank(),await DB.get('state')||{})}
   render();
 }
-const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[]});
+const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[],wellness:{}});
 
 /* ============ Cálculos ============ */
 const P=()=>S.profile;
@@ -133,6 +133,24 @@ function streak(){
 }
 const drinksOn=d=>sum(S.drinks.filter(x=>x.d===d),'n');
 const drinksWeek=()=>{const t=today();return sum(S.drinks.filter(x=>diffDays(t,x.d)<7&&diffDays(t,x.d)>=0),'n')};
+const gramsOf=x=>x.g!=null?x.g:(x.n||0)*14;
+const gramsOn=d=>Math.round(S.drinks.filter(x=>x.d===d).reduce((s,x)=>s+gramsOf(x),0));
+const gramsWeek=()=>{const t=today();return Math.round(S.drinks.filter(x=>diffDays(t,x.d)<7&&diffDays(t,x.d)>=0).reduce((s,x)=>s+gramsOf(x),0))};
+const well=d=>(S.wellness&&S.wellness[d])||null;
+function recovery(){
+  const t=today(),w=well(t);if(!w||w.sleepH==null)return null;
+  const y=addDays(t,-1);
+  const sleepPts=Math.min(w.sleepH,8)/8*30+((w.sleepQ||3)-1)/4*10;
+  const stressPts=(5-(w.stress||3))/4*12, waterPts=Math.min(w.water||0,8)/8*8;
+  const napPts=w.nap?(w.nap<=45?5:w.nap<=90?2:0):0;
+  const clean=(gramsOn(y)===0&&!(w.cig>0))?5:0;
+  const alc=Math.min(20,gramsOn(y)/4+gramsOn(t)/8), cig=Math.min(10,(w.cig||0)*0.8), pain=(w.pain&&w.pain.trim())?5:0;
+  const sc=Math.round(clamp(30+sleepPts+stressPts+waterPts+napPts+clean-alc-cig-pain,0,100));
+  const k=sc>=75?{t:'Verde',c:'#3ddc97',s:'Día para entrenar fuerte: buscá subir cargas o un récord.'}:sc>=50?{t:'Amarillo',c:'#ffc857',s:'Entrená normal, sin llegar al fallo en todas las series.'}:sc>=30?{t:'Naranja',c:'#ff9f43',s:'Sesión suave: movilidad, cardio liviano o una rutina corta.'}:{t:'Rojo',c:'#ff6b6b',s:'Descansá hoy. Dormir bien rinde más que entrenar cansado.'};
+  return{sc,...k};
+}
+const fxNow=()=>{const w=well(today());return{bags:!!(w&&w.sleepH!=null&&w.sleepH<6),cig:!!(w&&w.cig>=1)}};
+const wellTxt=()=>{const w=well(today()),r=recovery();return w?`Chequeo de hoy: sueño ${w.sleepH??'?'} h (calidad ${w.sleepQ||'?'}/5), siesta ${w.nap||0} min, cigarrillos ${w.cig||0}, agua ${w.water||0} vasos, estrés ${w.stress||'?'}/5${w.pain?', molestias: '+w.pain:''}${r?'. Recuperación '+r.sc+'/100.':'.'}`:'Sin chequeo de bienestar hoy.'};
 function xp(){return S.workouts.filter(w=>w.went).length*10+S.meals.filter(m=>m.score>=7).length*2}
 const level=()=>Math.floor(Math.sqrt(xp()/6))+1;
 function mood(){
@@ -144,9 +162,11 @@ function mood(){
   const ms=S.meals.filter(m=>m.d===t||m.d===y);let avg=null;
   if(ms.length){avg=ms.reduce((s,m)=>s+m.score,0)/ms.length;p+=(avg-5.5)*6;why.push(avg>=7?'comiste bien 🥗':avg<=4?'comida pesada 🍔':'comida normal')}
   const dt=drinksOn(t),dy=drinksOn(y);p-=dt*8+dy*4;if(dt||dy)why.push('alcohol 🍺');
+  const rc=recovery();if(rc){p+=(rc.sc-60)*0.25;why.push('recuperación '+rc.sc)}
   p=Math.round(clamp(p,0,100));
   let m=p>=80?'epic':p>=62?'happy':p>=45?'ok':p>=28?'tired':'sad';
   if(dt>=3)m='drunk';else if(ms.length>=2&&avg<=3.5)m='sick';
+  const wl=well(t);if(wl&&wl.sleepH!=null&&wl.sleepH<5.5&&['epic','happy','ok'].includes(m)){m='tired';why.push('dormiste poco 😴')}
   return{m,p,why};
 }
 const MOODTXT={epic:'¡A tope! Estoy imparable 🔥',happy:'Me siento genial, sigamos así',ok:'Ando normal... me podés mimar más',tired:'Estoy cansado... necesito movimiento y buena comida',sad:'Te extraño en el gym... 🥺',drunk:'Todo me da vueltas... 🍺',sick:'Uf, esa comida me cayó pesada 🤢'};
@@ -163,7 +183,7 @@ function muscles(){
   S.workouts.forEach(w=>(w.exercises||[]).forEach(e=>{const mu=muscleOf(e.name);if(mu&&mu in c)c[mu]+=e.sets.length}));
   const o={};for(const k in c)o[k]={sets:c[k],v:clamp(Math.sqrt(c[k]/40),0,1)};return o;
 }
-function avatar(m,st,ml,sex){
+function avatar(m,st,ml,sex,fx={}){
   const fem=sex==='f', L=k=>ml[k].v*(fem&&k!=='piernas'?0.8:1);
   const H=L('hombros'),B=L('brazos'),C=L('pecho'),K=L('core'),Lg=L('piernas'),Bk=L('espalda');
   const dk='#10241a', up=m==='epic'||m==='happy';
@@ -217,6 +237,8 @@ function avatar(m,st,ml,sex){
     ${fem?`<path d="M76 85l-6-4M80 82l-3-6M124 85l6-4M120 82l3-6" stroke="${dk}" stroke-width="2.5" stroke-linecap="round"/><path d="M128 50l-12-7v14zM128 50l12-7v14z" fill="#ff6fa8"/><circle cx="128" cy="50" r="4" fill="#e8407f"/>`:''}
     ${st>=7?'<rect x="56" y="58" width="88" height="8" rx="4" fill="#ef4444"/><path d="M142 62l14-6M142 64l14 6" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>':''}
     ${E}${M}${blush}
+    ${fx.bags&&m!=='tired'?'<path d="M77 96q7 5 14 0M109 96q7 5 14 0" stroke="#6b3f7a" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>':''}
+    ${fx.cig?'<rect x="104" y="103" width="22" height="4" rx="2" fill="#f4f0e6"/><rect x="123" y="103" width="4" height="4" rx="1" fill="#ff7a3d"/><path d="M127 98q4-6 0-10q4-4 0-9" stroke="#9aa5b1" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>':''}
     ${acc?`<text x="146" y="46" font-size="24">${acc}</text>`:''}
     ${st>=3?'<text x="28" y="46" font-size="24">🔥</text>':''}
    </g></svg>`;
@@ -261,7 +283,7 @@ function context(){
   const p=P(),t=targets(),m=mood();
   const meals=S.meals.slice(-8).map(x=>`${x.d} ${x.name} (${x.kcal}kcal, score ${x.score}${x.feel?', '+x.feel:''})`).join('; ');
   const ws=S.workouts.filter(w=>w.went).slice(-6).map(w=>`${w.d} ${w.name||''}`).join('; ');
-  return `Usuario: ${p.name}, ${p.sex==='m'?'hombre':'mujer'}, ${p.age} años, ${p.height}cm, ${lastWeight()}kg, objetivo ${p.goal}, ${p.days} días/semana. Notas: ${p.notes||'-'}. Meta: ${t.kcal} kcal y ${t.prot}g proteína/día. Racha: ${streak()}. Ánimo avatar: ${m.m}. Alcohol última semana: ${drinksWeek()} tragos. Máquinas del gym: ${S.machines.map(x=>x.name).join(', ')||'sin cargar'}. Últimas comidas: ${meals||'-'}. Últimos entrenos: ${ws||'-'}.`;
+  return `Usuario: ${p.name}, ${p.sex==='m'?'hombre':'mujer'}, ${p.age} años, ${p.height}cm, ${lastWeight()}kg, objetivo ${p.goal}, ${p.days} días/semana. Notas: ${p.notes||'-'}. Meta: ${t.kcal} kcal y ${t.prot}g proteína/día. Racha: ${streak()}. Ánimo avatar: ${m.m}. Alcohol última semana: ${drinksWeek()} tragos (${gramsWeek()} g de alcohol puro). ${wellTxt()} Máquinas del gym: ${S.machines.map(x=>x.name).join(', ')||'sin cargar'}. Últimas comidas: ${meals||'-'}. Últimos entrenos: ${ws||'-'}.`;
 }
 const SYS='Sos el entrenador personal y nutricionista del usuario dentro de su app Outgym. Hablás en español rioplatense, cercano, motivador y concreto. Das consejos prácticos y seguros; ante dolor o condiciones médicas recomendás consultar a un profesional.';
 
@@ -305,6 +327,11 @@ function insights(){
   if(bad.length)out.push('Te cayó mal: '+bad.map(f=>`${f.name} (${f.bad}×)`).join(', ')+'. Probá reducirlos 2 semanas y mirá cómo te sentís.');
   const good=foodRank().filter(f=>f.good>=1).sort((x,y)=>y.good-x.good).slice(0,3);
   if(good.length)out.push('Te hace bien: '+good.map(f=>f.name).join(', ')+'. Repetilos.');
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,wl=Object.entries(S.wellness||{});
+  const lowD=[],okD=[];wl.forEach(([d,v])=>{if(v.sleepH==null||!byDay[d])return;const av=mean(byDay[d]);if(v.sleepH<6)lowD.push(av);else if(v.sleepH>=7)okD.push(av)});
+  if(lowD.length>=2&&okD.length>=2)out.push(`Cuando dormís menos de 6 h comés peor: score ${mean(lowD).toFixed(1)} vs ${mean(okD).toFixed(1)} con 7+ h.`);
+  const aft=[],nor=[];wl.forEach(([d,v])=>{if(v.sleepH==null)return;(gramsOn(addDays(d,-1))>0?aft:nor).push(v.sleepH)});
+  if(aft.length>=2&&nor.length>=2)out.push(`Después de tomar alcohol dormís ${mean(aft).toFixed(1)} h vs ${mean(nor).toFixed(1)} h sin alcohol.`);
   const w=S.weights.filter(x=>diffDays(t,x.d)<=30);
   if(w.length>=2){const dlt=w[w.length-1].kg-w[0].kg;out.push(`En los últimos 30 días tu peso cambió ${dlt>0?'+':''}${dlt.toFixed(1)} kg.`)}
   if(!out.length)out.push('Registrá comidas (con cómo te cayeron), gym y alcohol unos días y acá aparecen tus patrones.');
@@ -313,9 +340,18 @@ function insights(){
 function advice(){
   const out=[],t=today(),tg=targets(),ms=S.meals.filter(m=>m.d===t),since=lastWorkout()?diffDays(t,lastWorkout()):99;
   const went=S.workouts.some(w=>w.went&&w.d===t),nd=nextRoutineDay();
-  if(!went){if(since>=3)out.push(`Llevás ${since>=99?'un tiempo':since+' días'} sin entrenar. Hoy andá aunque sea 30 min: el avatar te lo va a agradecer.`);else if(nd)out.push(`Hoy te toca: ${nd.name}.`);else out.push('Armá tu rutina en la pestaña Entreno según las máquinas de tu gym.')}
+  if(!went){if(recovery()&&recovery().sc<30){}else if(since>=3)out.push(`Llevás ${since>=99?'un tiempo':since+' días'} sin entrenar. Hoy andá aunque sea 30 min: el avatar te lo va a agradecer.`);else if(nd)out.push(`Hoy te toca: ${nd.name}.`);else out.push('Armá tu rutina en la pestaña Entreno según las máquinas de tu gym.')}
   else out.push('¡Entrenaste hoy! Priorizá proteína y dormir 7-8 h para recuperar.');
   const wr=S.workouts.find(w=>w.went&&w.d===t);if(wr&&wr.kcal)out.push(`Tu Watch marcó ${wr.kcal} kcal activas${wr.hr?' y pulso medio '+wr.hr:''}. Reponé con proteína y carbos.`);
+  const wl=well(t),rc=recovery();
+  if(!wl)out.push('Hacé tu chequeo de hoy (sueño, agua, cigarrillos) para saber qué tan fuerte te conviene entrenar.');
+  else{
+    if(wl.sleepH!=null&&wl.sleepH<6)out.push(`Dormiste ${wl.sleepH} h: con menos de 6 h baja el rendimiento y sube el hambre. Hoy acostate temprano.`);
+    if(wl.cig>=1)out.push(`Fumaste ${wl.cig} hoy: cada cigarrillo reduce el oxígeno y la recuperación. Si querés dejarlo, bajá de a poco y contame cómo te va.`);
+    if(wl.nap>90)out.push('Siesta larga: puede arruinarte el sueño de la noche. Probá que no pase de 30 min.');
+    if((wl.water||0)<4&&new Date().getHours()>=16)out.push(`Tomaste ${wl.water||0} vasos de agua. Apuntá a 8 o más, sobre todo si entrenás.`);
+  }
+  if(rc)out.unshift(`Recuperación ${rc.sc}/100 (${rc.t}): ${rc.s}`);
   const pr=sum(ms,'p'),kc=sum(ms,'kcal');
   if(ms.length&&pr<tg.prot*0.6&&new Date().getHours()>=16)out.push(`Proteína baja hoy (${Math.round(pr)}g de ${tg.prot}g). Sumá huevos, pollo, atún, yogur griego o legumbres.`);
   if(kc>tg.kcal*1.1)out.push(`Ya pasaste tu meta de calorías (${Math.round(kc)}/${tg.kcal}). Cena liviana y mucha agua.`);
@@ -329,17 +365,25 @@ function advice(){
 const tabs=[['hoy','🏠','Hoy'],['comida','🍽️','Comida'],['entreno','🏋️','Entreno'],['gym','📷','Mi gym'],['progreso','📈','Progreso'],['coach','🧠','Coach']];
 const scoreCol=s=>s>=8?'#3ddc97':s>=6?'#b5d95c':s>=4?'#ffc857':'#ff6b6b';
 
+function recCard(){
+  const t=today(),wl=well(t),rc=recovery();
+  return `<div class="card"><div class="row sb"><h3>🌙 Recuperación</h3><button class="sec sm" style="flex:none" data-act="well">${wl?'Editar chequeo':'Hacer chequeo'}</button></div>
+  ${rc?`<div class="row" style="margin-top:8px"><div class="big" style="flex:0 0 76px;color:${rc.c}">${rc.sc}</div><div><b style="color:${rc.c}">${rc.t}</b><div class="mu">${rc.s}</div></div></div>
+  <div class="mu" style="margin-top:6px">😴 ${wl.sleepH} h${wl.nap?' + siesta '+wl.nap+' min':''} · 🚬 ${wl.cig||0} · 💧 ${wl.water||0} vasos · 🍺 ${gramsOn(t)} g alcohol</div>`
+  :'<div class="mu">Contame cómo dormiste y cómo venís hoy (20 segundos) y te digo qué tan fuerte conviene entrenar.</div>'}</div>`;
+}
 function vHoy(){
   const t=today(),{m,p,why}=mood(),tg=targets(),st=streak(),lv=level(),ms=S.meals.filter(x=>x.d===t);
   const kc=Math.round(sum(ms,'kcal')),pr=Math.round(sum(ms,'p')),went=S.workouts.find(w=>w.d===t&&w.went),skipped=S.workouts.find(w=>w.d===t&&!w.went),nd=nextRoutineDay();
   const nextXp=Math.pow(lv,2)*6,prevXp=Math.pow(lv-1,2)*6,pct=clamp((xp()-prevXp)/(nextXp-prevXp)*100,0,100);
   return `<div class="row sb"><div><h1>Hola, ${esc(P().name)} 👋</h1><div class="mu">${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}<span id="syncI">${syncTxt()}</span></div></div><button class="sec sm" style="flex:none" data-act="profile">⚙️</button></div>
-  <div class="card hero">${avatar(m,st,muscles(),P().sex)}<h3>${esc(P().avName||'Rocky')} · Nivel ${lv}</h3>
+  <div class="card hero">${avatar(m,st,muscles(),P().sex,fxNow())}<h3>${esc(P().avName||'Rocky')} · Nivel ${lv}</h3>
    <div style="margin:4px 0 10px">${MOODTXT[m]}</div>
    ${(()=>{const e=Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v)[0];return e[1].v>=.15?`<div class="mu">💪 Tu punto fuerte: <b>${e[0]}</b></div>`:''})()}
    <div class="mu">Energía ${p}/100 ${why.length?'· '+why.join(' · '):''}</div>
    <div class="bar" style="margin:8px 0"><i style="width:${p}%"></i></div>
    <div class="mu">XP al próximo nivel</div><div class="bar"><i style="width:${pct}%;background:var(--warn)"></i></div></div>
+  ${recCard()}
   <div class="grid3"><div class="stat"><b>🔥 ${st}</b><span class="mu">racha</span></div><div class="stat"><b>${kc}</b><span class="mu">/${tg.kcal} kcal</span></div><div class="stat"><b>${pr}g</b><span class="mu">/${tg.prot}g prot</span></div></div>
   <div class="card"><h3>¿Fuiste al gym hoy?</h3>
    ${went?`<p>✅ Registrado${went.name?': <b>'+esc(went.name)+'</b>':''}</p>${watchLine(went)}<button class="sec" data-act="startSession">Cargar detalle del entreno</button>`
@@ -397,6 +441,15 @@ function weeklyBars(getVal,color){
   const vals=ws.map(w=>getVal(w)),mx=Math.max(1,...vals);
   return `<svg viewBox="0 0 320 100" style="width:100%">${vals.map((v,i)=>{const h=v/mx*62;return `<rect x="${12+i*38}" y="${78-h}" width="26" height="${h}" rx="5" fill="${color}"/><text x="${25+i*38}" y="${72-h}" text-anchor="middle" fill="#e8eef4" font-size="11">${v||''}</text><text x="${25+i*38}" y="94" text-anchor="middle" fill="#8a97a6" font-size="9">${ws[i].slice(5)}</text>`}).join('')}</svg>`;
 }
+function sleepBars(){
+  const t=today(),ds=Array.from({length:14},(_,i)=>addDays(t,i-13)),v=ds.map(d=>well(d)&&well(d).sleepH!=null?well(d).sleepH:0),ly=86-0.8*62;
+  return `<svg viewBox="0 0 320 110" style="width:100%"><line x1="8" x2="312" y1="${ly}" y2="${ly}" stroke="#3ddc97" stroke-dasharray="4 4" opacity=".5"/>${v.map((h,i)=>{const bh=Math.min(h,10)/10*62;return `<rect x="${10+i*21.5}" y="${86-bh}" width="15" height="${bh}" rx="4" fill="${h>=7?'#3ddc97':h>=6?'#ffc857':h>0?'#ff6b6b':'#243040'}"/><text x="${17.5+i*21.5}" y="102" text-anchor="middle" fill="#8a97a6" font-size="8">${ds[i].slice(8)}</text>`}).join('')}<text x="10" y="14" fill="#8a97a6" font-size="10">línea: 8 h</text></svg>`;
+}
+function sleepAvgTxt(){
+  const t=today(),a=Array.from({length:7},(_,i)=>well(addDays(t,-i))).filter(w=>w&&w.sleepH!=null).map(w=>w.sleepH);
+  if(!a.length)return 'Registrá tu sueño en el chequeo diario.';
+  const av=a.reduce((s,v)=>s+v,0)/a.length;return `Promedio 7 días: ${av.toFixed(1)} h${av<7?' · por debajo de lo recomendado (7-9 h)':''}`;
+}
 function vProgreso(){
   const tg=targets(),w=S.weights.slice(-20),inWeek=(d,w0)=>weekStart(d)===w0;
   const bmiTxt=tg.bmi<18.5?'bajo peso':tg.bmi<25?'normal':tg.bmi<30?'sobrepeso':'obesidad';
@@ -405,8 +458,10 @@ function vProgreso(){
   <div class="card"><h3>Peso</h3>${lineChart(w,' kg')}<div class="row" style="margin-top:8px"><input id="newW" type="number" step="0.1" placeholder="Peso hoy (kg)"><button data-act="addWeight" style="flex:none">Guardar</button></div></div>
   <div class="card"><h3>Desarrollo muscular (series totales)</h3><div class="mu">Tu avatar marca más las zonas que más entrenás. Hace falta cargar series en el entreno.</div>${Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v).map(([k,o])=>`<div class="row sb" style="margin-top:6px"><span style="flex:0 0 80px">${k}</span><div class="bar" style="flex:1"><i style="width:${o.v*100}%"></i></div><span class="mu" style="flex:0 0 40px;text-align:right">${o.sets}</span></div>`).join('')}</div>
   <div class="card"><h3>Entrenos por semana</h3>${weeklyBars(w0=>workDates().filter(d=>inWeek(d,w0)).length,'var(--ac)')}</div>
-  <div class="card"><h3>Tragos por semana 🍺</h3>${weeklyBars(w0=>sum(S.drinks.filter(d=>inWeek(d.d,w0)),'n'),'#f08fc9')}
-   <div class="mu">Esta semana: ${drinksWeek()} tragos${drinksWeek()>7?' ⚠️ por encima de lo recomendado':''}</div></div>
+  <div class="card"><h3>Alcohol por semana (gramos) 🍺</h3>${weeklyBars(w0=>Math.round(S.drinks.filter(d=>inWeek(d.d,w0)).reduce((s,x)=>s+gramsOf(x),0)),'#f08fc9')}
+   <div class="mu">Esta semana: ${gramsWeek()} g de alcohol puro (~${Math.round(gramsWeek()/10)} tragos estándar)${gramsWeek()>100?' ⚠️ por encima de la referencia de bajo riesgo (~100 g/semana)':''}</div></div>
+  <div class="card"><h3>Sueño (últimos 14 días) 😴</h3>${sleepBars()}<div class="mu">${sleepAvgTxt()}</div></div>
+  <div class="card"><h3>Cigarrillos por semana 🚬</h3>${weeklyBars(w0=>Object.entries(S.wellness||{}).filter(([d])=>inWeek(d,w0)).reduce((s,[,v])=>s+(v.cig||0),0),'#9aa5b1')}</div>
   <div class="card"><h3>Patrones</h3>${insights().map(i=>`<div class="tip">${esc(i)}</div>`).join('')}</div>`;
 }
 
@@ -463,10 +518,29 @@ function machineForm(){
   <label>Músculo principal</label><select id="mc_mu">${MUSCLES.map(m=>opt(m,m,'')).join('')}</select>
   <div class="row" style="margin-top:14px"><button data-act="saveMachine">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
 }
+const DRINKS={'Cerveza lata (355 ml, 5%)':[355,5],'Cerveza pinta (500 ml, 5%)':[500,5],'Vino copa (150 ml, 12.5%)':[150,12.5],'Fernet (60 ml, 40%)':[60,40],'Trago fuerte / cóctel (60 ml, 40%)':[60,40],'Shot (40 ml, 40%)':[40,40],'Champagne (120 ml, 12%)':[120,12],'Otro (editá ml y %)':[100,10]};
+function drinkPreset(){const v=DRINKS[$('#d_type').value];$('#d_ml').value=v[0];$('#d_abv').value=v[1];drinkCalc()}
+function drinkCalc(){const g=Math.round((+$('#d_n').value||0)*(+$('#d_ml').value||0)*(+$('#d_abv').value||0)/100*0.789);$('#d_g').textContent=g;$('#d_u').textContent=(g/10).toFixed(1)}
+function openDrink(){open(drinkForm());drinkCalc()}
 function drinkForm(){
-  return `<h2 style="margin-top:0">Registrar alcohol 🍺</h2><label>Tipo</label><select id="d_type">${['Cerveza','Vino','Trago / cóctel','Fernet','Shot','Otro'].map(x=>opt(x,x,'')).join('')}</select>
-  <label>Cantidad (vasos / copas)</label><input id="d_n" type="number" value="1" min="1"><div class="row" style="margin-top:14px"><button data-act="saveDrink">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>
-  <h3 style="margin-top:16px">Hoy</h3>${S.drinks.filter(x=>x.d===today()).map(x=>`<div class="row sb"><span>${esc(x.type)} × ${x.n}</span><button class="sec sm" style="flex:none" data-act="delDrink" data-id="${x.id}">✕</button></div>`).join('')||'<div class="mu">Nada registrado. ¡Bien!</div>'}`;
+  const f=Object.values(DRINKS)[0];
+  return `<h2 style="margin-top:0">Registrar alcohol 🍺</h2><label>Bebida</label><select id="d_type" onchange="drinkPreset()">${Object.keys(DRINKS).map(x=>opt(x,x,'')).join('')}</select>
+  <div class="grid3"><div><label>Cantidad</label><input id="d_n" type="number" value="1" min="1" oninput="drinkCalc()"></div><div><label>ml cada una</label><input id="d_ml" type="number" value="${f[0]}" oninput="drinkCalc()"></div><div><label>% alcohol</label><input id="d_abv" type="number" step="0.5" value="${f[1]}" oninput="drinkCalc()"></div></div>
+  <div class="card" style="background:var(--card2)">Alcohol puro: <b id="d_g">0</b> g · <b id="d_u">0</b> tragos estándar (10 g c/u)</div>
+  <div class="row"><button data-act="saveDrink">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>
+  <h3 style="margin-top:16px">Hoy · ${gramsOn(today())} g</h3>${S.drinks.filter(x=>x.d===today()).map(x=>`<div class="row sb"><span>${esc(x.type)} × ${x.n} · ${gramsOf(x)} g</span><button class="sec sm" style="flex:none" data-act="delDrink" data-id="${x.id}">✕</button></div>`).join('')||'<div class="mu">Nada registrado. ¡Bien!</div>'}`;
+}
+function wellForm(){
+  const w=well(today())||{};tmp.w={sleepQ:w.sleepQ||3,stress:w.stress||3};
+  const seg=(g,cur,labels)=>`<div class="seg">${labels.map((l,i)=>`<button class="sec ${cur===i+1?'on':''}" data-act="seg" data-g="${g}" data-v="${i+1}">${l}</button>`).join('')}</div>`;
+  return `<h2 style="margin-top:0">🌙 Chequeo de hoy</h2>
+  <div class="grid2"><div><label>Horas dormidas anoche</label><input id="w_sleep" type="number" step="0.5" min="0" max="16" value="${w.sleepH??''}" placeholder="7.5"></div><div><label>Siesta (minutos)</label><input id="w_nap" type="number" min="0" value="${w.nap??''}" placeholder="0"></div>
+  <div><label>Cigarrillos hoy</label><input id="w_cig" type="number" min="0" value="${w.cig??''}" placeholder="0"></div><div><label>Agua (vasos de 250 ml)</label><input id="w_water" type="number" min="0" value="${w.water??''}" placeholder="8"></div></div>
+  <label>Calidad del sueño</label>${seg('sleepQ',tmp.w.sleepQ,['😫','😕','😐','🙂','😄'])}
+  <label>Estrés hoy (1 tranquilo · 5 muy estresado)</label>${seg('stress',tmp.w.stress,['😌','🙂','😐','😟','😫'])}
+  <label>Dolor o molestias</label><input id="w_pain" value="${esc(w.pain||'')}" placeholder="Ej: rodilla derecha (vacío si no hay)">
+  <div class="mu" style="margin-top:8px">Las bebidas alcohólicas se cargan con el botón 🍺 de Hoy.</div>
+  <div class="row" style="margin-top:14px"><button data-act="saveWell">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
 }
 function sessionForm(){
   const s=tmp.session;
@@ -566,9 +640,17 @@ const A={
   watch:()=>open(watchForm()),
   watchPaste:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!t){alert('No pude leer el portapapeles. Pegá el texto en el cuadro.');return}await finishWatch(t)},
   watchText:()=>finishWatch(val('w_txt')),
-  addDrink:()=>open(drinkForm()),
-  saveDrink:async()=>{S.drinks.push({id:uid(),d:today(),type:val('d_type'),n:Math.max(1,+val('d_n')||1)});await save();close()},
-  delDrink:async d=>{S.drinks=S.drinks.filter(x=>x.id!==d.id);await save();open(drinkForm())},
+  well:()=>open(wellForm()),
+  seg:(d,b)=>{tmp.w[d.g]=+d.v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))},
+  saveWell:async()=>{
+    const n=id=>{const v=$('#'+id).value;return v===''?null:+v};
+    const o={sleepH:n('w_sleep'),nap:n('w_nap'),cig:n('w_cig'),water:n('w_water'),sleepQ:tmp.w.sleepQ,stress:tmp.w.stress,pain:$('#w_pain').value.trim()};
+    Object.keys(o).forEach(k=>{if(o[k]===null||o[k]==='')delete o[k]});
+    S.wellness=S.wellness||{};S.wellness[today()]=o;await save();close();
+  },
+  addDrink:()=>openDrink(),
+  saveDrink:async()=>{const n=Math.max(1,+val('d_n')||1),ml=+val('d_ml')||0,abv=+val('d_abv')||0;S.drinks.push({id:uid(),d:today(),type:val('d_type').split(' (')[0],n,ml,abv,g:Math.round(n*ml*abv/100*0.789)});await save();close()},
+  delDrink:async d=>{S.drinks=S.drinks.filter(x=>x.id!==d.id);await save();openDrink()},
   addWeight:async()=>{const v=+val('newW');if(!v)return;S.weights=S.weights.filter(w=>w.d!==today()).concat({d:today(),kg:v});await save();render()},
   send:async()=>{
     const t=val('chatIn').trim();if(!t)return;tmp.draft='';
