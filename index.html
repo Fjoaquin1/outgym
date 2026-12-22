@@ -256,7 +256,7 @@ async function ai(messages,system,max=1200){
   return j.content.map(c=>c.text||'').join('');
 }
 const imgBlock=u=>{const[h,b]=u.split(',');return{type:'image',source:{type:'base64',media_type:h.match(/:(.*?);/)[1],data:b}}};
-const jsonFrom=t=>JSON.parse(t.match(/\{[\s\S]*\}/)[0]);
+const jsonFrom=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('La IA respondió sin datos legibles: '+(String(t||'').trim().slice(0,200)||'(respuesta vacía)'));try{return JSON.parse(m[0])}catch(e){throw new Error('La IA devolvió un JSON inválido: '+m[0].slice(0,160))}};
 function context(){
   const p=P(),t=targets(),m=mood();
   const meals=S.meals.slice(-8).map(x=>`${x.d} ${x.name} (${x.kcal}kcal, score ${x.score}${x.feel?', '+x.feel:''})`).join('; ');
@@ -532,7 +532,7 @@ const A={
     const b=$('#aiBtn');b.disabled=true;b.textContent='Analizando...';
     try{
       const t=targets();
-      const r=jsonFrom(await ai([{role:'user',content:[imgBlock(tmp.photo),{type:'text',text:`Analizá esta comida. Objetivo del usuario: ${P().goal==='lose'?'bajar grasa':P().goal==='gain'?'ganar músculo':'mantener'}. Respondé SOLO un JSON: {"name":"nombre corto en español","kcal":número estimado,"p":proteína g,"c":carbos g,"f":grasas g,"score":1-10 qué tan buena es para su objetivo,"comment":"1 frase"}`}]}],SYS,500));
+      const r=jsonFrom(await ai([{role:'user',content:[imgBlock(tmp.photo),{type:'text',text:`Analizá esta comida. Objetivo del usuario: ${P().goal==='lose'?'bajar grasa':P().goal==='gain'?'ganar músculo':'mantener'}. Respondé ÚNICAMENTE con el objeto JSON, sin texto antes ni después y sin markdown. Si la imagen no es comida, igual devolvé el JSON con name "No se ve comida" y score 5. Formato: {"name":"nombre corto en español","kcal":número estimado,"p":proteína g,"c":carbos g,"f":grasas g,"score":1-10 qué tan buena es para su objetivo,"comment":"1 frase"}`}]}],SYS,500));
       $('#m_name').value=r.name||'';$('#m_kcal').value=Math.round(r.kcal||0);$('#m_p').value=Math.round(r.p||0);$('#m_c').value=Math.round(r.c||0);$('#m_f').value=Math.round(r.f||0);$('#m_score').value=clamp(Math.round(r.score||6),1,10);$('#sv').textContent=$('#m_score').value;$('#m_note').value=r.comment||'';
     }catch(e){alert('No pude analizar: '+e.message)}
     b.disabled=false;b.textContent='✨ Analizar foto con IA';
