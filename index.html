@@ -114,9 +114,22 @@ function mood(){
 const MOODTXT={epic:'¡A tope! Estoy imparable 🔥',happy:'Me siento genial, sigamos así',ok:'Ando normal... me podés mimar más',tired:'Estoy cansado... necesito movimiento y buena comida',sad:'Te extraño en el gym... 🥺',drunk:'Todo me da vueltas... 🍺',sick:'Uf, esa comida me cayó pesada 🤢'};
 
 /* ============ Avatar ============ */
-function avatar(m,lvl,st){
+/* Músculo por ejercicio y desarrollo por zona */
+const MRX=[['core',/plancha|abdominal|crunch|\bcore\b|\babs\b|elevaci[oó]n de piernas/i],['brazos',/b[ií]ceps|tr[ií]ceps|curl|martillo|brazo|fondos en banco|franc[eé]s/i],['hombros',/hombro|militar|laterales|deltoid|vuelos|face pull|shoulder/i],['piernas',/pierna|sentadilla|prensa|zancada|cu[aá]driceps|femoral|gl[uú]teo|pantorrilla|hip thrust|peso muerto|squat|\bleg\b/i],['espalda',/espalda|remo|jal[oó]n|dominada|pull|dorsal|\blat\b/i],['pecho',/pecho|banca|flexion|apertura|fondos|pec\b|chest/i]];
+function muscleOf(name){
+  const m=S.machines.find(x=>x.name.toLowerCase()===name.toLowerCase());if(m&&MUSCLES.includes(m.muscle))return m.muscle;
+  const r=MRX.find(([,rx])=>rx.test(name));return r?r[0]:null;
+}
+function muscles(){
+  const c={pecho:0,espalda:0,piernas:0,hombros:0,brazos:0,core:0};
+  S.workouts.forEach(w=>(w.exercises||[]).forEach(e=>{const mu=muscleOf(e.name);if(mu&&mu in c)c[mu]+=e.sets.length}));
+  const o={};for(const k in c)o[k]={sets:c[k],v:clamp(Math.sqrt(c[k]/40),0,1)};return o;
+}
+function avatar(m,st,ml,sex){
+  const fem=sex==='f', L=k=>ml[k].v*(fem&&k!=='piernas'?0.85:1);
+  const H=L('hombros'),B=L('brazos'),C=L('pecho'),K=L('core'),Lg=L('piernas'),Bk=L('espalda');
   const col={epic:'#2ee59d',happy:'#5be37f',ok:'#b5d95c',tired:'#d4be72',sad:'#86a2d6',drunk:'#f08fc9',sick:'#9bbf63'}[m];
-  const arm=7+Math.min(lvl,12)*1.5, up=m==='epic'||m==='happy', ay=up?100:138, dk='#10241a';
+  const arm=7+B*9, up=m==='epic'||m==='happy', ay=up?100:138, dk='#10241a';
   const E={
    epic:`<path d="M66 108q11-16 22 0M112 108q11-16 22 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
    happy:`<circle cx="78" cy="106" r="8" fill="${dk}"/><circle cx="122" cy="106" r="8" fill="${dk}"/><circle cx="80" cy="103" r="2.5" fill="#fff"/><circle cx="124" cy="103" r="2.5" fill="#fff"/>`,
@@ -139,12 +152,17 @@ function avatar(m,lvl,st){
   return `<svg class="av ${m}" viewBox="0 0 200 230" aria-label="avatar ${m}">
    <ellipse cx="100" cy="218" rx="58" ry="8" fill="#0006"/>
    <g class="bob">
+    ${fem?`<path d="M46 112Q40 52 100 50Q160 52 154 112L160 172Q150 178 146 162L54 162Q50 178 40 172Z" fill="#5b3a29"/>`:''}
     <path d="M56 104L${34} ${ay}" stroke="${col}" stroke-width="${arm*1.7}" stroke-linecap="round"/><path d="M144 104L166 ${ay}" stroke="${col}" stroke-width="${arm*1.7}" stroke-linecap="round"/>
-    <rect x="70" y="180" width="23" height="32" rx="11" fill="${col}"/><rect x="107" y="180" width="23" height="32" rx="11" fill="${col}"/>
-    <rect x="48" y="62" width="104" height="126" rx="50" fill="${col}"/>
-    <ellipse cx="100" cy="168" rx="34" ry="16" fill="#fff" opacity=".13"/>
+    ${(()=>{const lw=22+Lg*17;return `<rect x="${81.5-lw/2}" y="180" width="${lw}" height="32" rx="11" fill="${col}"/><rect x="${118.5-lw/2}" y="180" width="${lw}" height="32" rx="11" fill="${col}"/>`})()}
+    <rect x="${48-4*Bk}" y="62" width="${104+8*Bk}" height="126" rx="50" fill="${col}"/>
+    <circle cx="${54-H*3}" cy="100" r="${6+H*15}" fill="${col}"/><circle cx="${146+H*3}" cy="100" r="${6+H*15}" fill="${col}"/>
+    ${H>.15?`<circle cx="${54-H*3}" cy="97" r="${H*8}" fill="#fff" opacity=".14"/><circle cx="${146+H*3}" cy="97" r="${H*8}" fill="#fff" opacity=".14"/>`:''}
+    <ellipse cx="${100-17-C*3}" cy="160" rx="${13+C*9}" ry="${8+C*6}" fill="#fff" opacity=".14"/><ellipse cx="${100+17+C*3}" cy="160" rx="${13+C*9}" ry="${8+C*6}" fill="#fff" opacity=".14"/>
+    ${[0,1,2].filter(i=>K>.12+i*.28).map(i=>`<rect x="88" y="${171+i*6.5}" width="10" height="5" rx="2" fill="#000" opacity=".16"/><rect x="102" y="${171+i*6.5}" width="10" height="5" rx="2" fill="#000" opacity=".16"/>`).join('')}
     ${st>=7?'<rect x="49" y="74" width="102" height="11" rx="5" fill="#ef4444"/><path d="M148 79l14 -6M148 82l14 6" stroke="#ef4444" stroke-width="4"/>':''}
     ${E}${M}
+    ${fem?`<path d="M67 100l-7-4M71 97l-4-7M133 100l7-4M129 97l4-7" stroke="${dk}" stroke-width="3" stroke-linecap="round"/><path d="M50 84Q100 36 150 84Q122 66 100 72Q78 66 50 84Z" fill="#5b3a29"/>${st<7?'<text x="122" y="78" font-size="22">🎀</text>':''}`:''}
     ${up?`<text x="14" y="${ay-12}" font-size="26">🏋️</text>`:''}
     ${acc?`<text x="150" y="60" font-size="26">${acc}</text>`:''}
     ${st>=3?'<text x="30" y="60" font-size="24">🔥</text>':''}
@@ -236,8 +254,9 @@ function vHoy(){
   const kc=Math.round(sum(ms,'kcal')),pr=Math.round(sum(ms,'p')),went=S.workouts.find(w=>w.d===t&&w.went),skipped=S.workouts.find(w=>w.d===t&&!w.went),nd=nextRoutineDay();
   const nextXp=Math.pow(lv,2)*6,prevXp=Math.pow(lv-1,2)*6,pct=clamp((xp()-prevXp)/(nextXp-prevXp)*100,0,100);
   return `<div class="row sb"><div><h1>Hola, ${esc(P().name)} 👋</h1><div class="mu">${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</div></div><button class="sec sm" style="flex:none" data-act="profile">⚙️</button></div>
-  <div class="card hero">${avatar(m,lv,st)}<h3>${esc(P().avName||'Rocky')} · Nivel ${lv}</h3>
+  <div class="card hero">${avatar(m,st,muscles(),P().sex)}<h3>${esc(P().avName||'Rocky')} · Nivel ${lv}</h3>
    <div style="margin:4px 0 10px">${MOODTXT[m]}</div>
+   ${(()=>{const e=Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v)[0];return e[1].v>=.15?`<div class="mu">💪 Tu punto fuerte: <b>${e[0]}</b></div>`:''})()}
    <div class="mu">Energía ${p}/100 ${why.length?'· '+why.join(' · '):''}</div>
    <div class="bar" style="margin:8px 0"><i style="width:${p}%"></i></div>
    <div class="mu">XP al próximo nivel</div><div class="bar"><i style="width:${pct}%;background:var(--warn)"></i></div></div>
@@ -304,6 +323,7 @@ function vProgreso(){
   return `<h1>Progreso</h1>
   <div class="grid3"><div class="stat"><b>${lastWeight()} kg</b><span class="mu">peso</span></div><div class="stat"><b>${tg.bmi.toFixed(1)}</b><span class="mu">IMC · ${bmiTxt}</span></div><div class="stat"><b>${tg.tdee}</b><span class="mu">kcal mantenim.</span></div></div>
   <div class="card"><h3>Peso</h3>${lineChart(w,' kg')}<div class="row" style="margin-top:8px"><input id="newW" type="number" step="0.1" placeholder="Peso hoy (kg)"><button data-act="addWeight" style="flex:none">Guardar</button></div></div>
+  <div class="card"><h3>Desarrollo muscular (series totales)</h3><div class="mu">Tu avatar marca más las zonas que más entrenás. Hace falta cargar series en el entreno.</div>${Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v).map(([k,o])=>`<div class="row sb" style="margin-top:6px"><span style="flex:0 0 80px">${k}</span><div class="bar" style="flex:1"><i style="width:${o.v*100}%"></i></div><span class="mu" style="flex:0 0 40px;text-align:right">${o.sets}</span></div>`).join('')}</div>
   <div class="card"><h3>Entrenos por semana</h3>${weeklyBars(w0=>workDates().filter(d=>inWeek(d,w0)).length,'var(--ac)')}</div>
   <div class="card"><h3>Tragos por semana 🍺</h3>${weeklyBars(w0=>sum(S.drinks.filter(d=>inWeek(d.d,w0)),'n'),'#f08fc9')}
    <div class="mu">Esta semana: ${drinksWeek()} tragos${drinksWeek()>7?' ⚠️ por encima de lo recomendado':''}</div></div>
