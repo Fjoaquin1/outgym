@@ -3,51 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a0c10'/%3E%3Cg transform='translate%283.6 3.6%29 scale%28.7%29' fill='none' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z'/%3E %3Cpath d='m2.5 21.5 1.4-1.4'/%3E %3Cpath d='m20.1 3.9 1.4-1.4'/%3E %3Cpath d='M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z'/%3E %3Cpath d='m9.6 14.4 4.8-4.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Outgym · tu entrenador y nutricionista</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b0f14;--card:#131a22;--card2:#1a232e;--line:#243040;--tx:#e8eef4;--mu:#8a97a6;--ac:#3ddc97;--ac2:#22b8cf;--bad:#ff6b6b;--warn:#ffc857}
+:root{--bg:#0a0c10;--card:#11141a;--card2:#181c24;--line:#232935;--tx:#eceff4;--mu:#8a93a3;--ac:#34d399;--ac2:#2bb88a;--bad:#f26b6b;--warn:#f5b84b;--info:#5aa9ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px 14px 100px}
-h1,h2,h3{margin:0}h2{font-size:18px;margin:18px 0 8px}h3{font-size:15px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
-.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.sb{justify-content:space-between}.wrap{flex-wrap:wrap}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 104px}
+h1,h2,h3{margin:0}
+h1{font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+h2{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--mu);margin:28px 0 10px}
+h3{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.eyebrow{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.sb{justify-content:space-between}.top{align-items:flex-start;margin-bottom:6px}.top>*{flex:none}
+.wrap{flex-wrap:wrap}
 .mu{color:var(--mu);font-size:13px}.big{font-size:28px;font-weight:700}
-button,.btn{background:var(--ac);color:#06241a;border:0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer;text-align:center}
-button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
-button.bad{background:#3a1d22;color:var(--bad);border:1px solid #5a2a31}
-button.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.ic{vertical-align:-3px;flex:none}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:#04130d;border:0;border-radius:12px;padding:12px 16px;font:600 14.5px/1.2 inherit;cursor:pointer;text-align:center;transition:opacity .15s,background .15s}
+button:hover,.btn:hover{opacity:.9}
+button.sec,.btn.sec{background:transparent;color:var(--tx);border:1px solid var(--line)}
+button.sec:hover,.btn.sec:hover{background:var(--card2);opacity:1}
+button.bad{background:transparent;color:var(--bad);border:1px solid rgba(242,107,107,.35)}
+button.sm{padding:7px 11px;font-size:12.5px;border-radius:10px}
 button:disabled{opacity:.5}
-input,select,textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
-label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0d131aee;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.iconbtn{width:42px;height:42px;padding:0;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px}
+input,select,textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+input[type=range]{padding:0;accent-color:var(--ac)}
+label{display:block;font-size:12px;font-weight:500;color:var(--mu);margin:12px 0 5px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,12,16,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav div{display:flex;max-width:640px;width:100%}
-nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:9px 2px;font-size:11px;font-weight:600}
-nav button span{display:block;font-size:20px}nav button.on{color:var(--ac)}
-.ov{position:fixed;inset:0;background:#000a;z-index:10;display:flex;align-items:flex-end;justify-content:center}
-.md{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:16px 16px 28px;border:1px solid var(--line)}
-@media(min-width:700px){.ov{align-items:center}.md{border-radius:20px}}
-.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;margin:2px}
-.bar{height:10px;background:var(--card2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac));border-radius:9px;transition:width .6s}
-.hero{text-align:center;padding:6px 0}
-.av{width:210px;height:230px}
-.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:100px 190px}
-@keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-5px) scaleY(1.02)}}
-.tired .bob,.sad .bob{animation-duration:4s}.drunk .bob{animation:sway 1.6s ease-in-out infinite}
+nav button{position:relative;flex:1;flex-direction:column;gap:4px;background:none;color:var(--mu);border-radius:0;padding:10px 2px 9px;font-size:10.5px;font-weight:600;letter-spacing:.01em}
+nav button:hover{opacity:1}
+nav button.on{color:var(--tx)}nav button.on .ic{color:var(--ac)}
+nav button.on::before{content:"";position:absolute;top:-1px;left:32%;right:32%;height:2px;background:var(--ac);border-radius:0 0 3px 3px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.md{background:var(--card);border-radius:22px 22px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:20px 18px 30px;border:1px solid var(--line);border-bottom:0}
+.md h2{font-size:20px;font-weight:700;text-transform:none;letter-spacing:-.02em;color:var(--tx);margin:0 0 6px}
+.md h3{margin-top:18px}
+@media(min-width:700px){.ov{align-items:center}.md{border-radius:22px;border-bottom:1px solid var(--line)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:500;color:var(--tx)}
+.chip .ic{color:var(--ac);width:14px;height:14px}
+.bar{height:6px;background:var(--card2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .6s}
+.hero2{display:flex;gap:16px;align-items:center}
+.avwrap{flex:none;width:146px;background:var(--card2);border-radius:20px;padding:10px 0 0;overflow:hidden;align-self:center}
+.av{width:100%;height:auto;display:block}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-origin:100px 190px}
+@keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-4px) scaleY(1.015)}}
+.tired .bob,.sad .bob{animation-duration:4.2s}.drunk .bob{animation:sway 1.6s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-.meal{display:flex;gap:10px;align-items:center}.meal img{width:56px;height:56px;border-radius:12px;object-fit:cover}
-.score{min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#06241a}
-.photo{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--card2);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}
-.set{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px;margin:4px 0;align-items:center}
-.msg{padding:9px 12px;border-radius:14px;margin:6px 0;max-width:88%;white-space:pre-wrap}
-.msg.u{background:var(--ac);color:#06241a;margin-left:auto}.msg.a{background:var(--card2)}
-.mach{position:relative}.mach img{width:100%;height:110px;object-fit:cover;border-radius:10px}
-.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:var(--ac);color:#06241a}
-.tip{border-left:3px solid var(--ac);padding:4px 10px;margin:6px 0}
+.ringrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.ringbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px 12px;text-align:center}
+.ringbox svg{display:block;margin:0 auto}.ringv{fill:var(--tx);font:700 17px -apple-system,BlinkMacSystemFont,sans-serif}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.qa button{flex-direction:column;gap:7px;padding:14px 4px;font-size:12px;background:var(--card);border:1px solid var(--line);color:var(--tx)}
+.qa button:hover{background:var(--card2);opacity:1}.qa .ic{color:var(--ac);width:22px;height:22px}
+.meal{display:flex;gap:12px;align-items:center}.meal img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.score{min-width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#06241a}
+.photo{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}.stat b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.set{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px;margin:5px 0;align-items:center}
+.msg{padding:10px 13px;border-radius:16px;margin:6px 0;max-width:88%;white-space:pre-wrap}
+.msg.u{background:var(--ac);color:#04130d;margin-left:auto;border-bottom-right-radius:5px}.msg.a{background:var(--card2);border-bottom-left-radius:5px}
+.mach{position:relative}.mach img{width:100%;height:110px;object-fit:cover;border-radius:12px;margin-bottom:6px}
+.seg{display:flex;gap:3px;background:var(--card2);padding:3px;border-radius:13px;border:1px solid var(--line)}
+.seg button{flex:1;background:transparent;border:0;color:var(--mu);padding:9px 4px;border-radius:10px;font-weight:600}
+.seg button.on{background:var(--tx);color:#0a0c10}
+.tip{border-left:2px solid var(--ac);padding:3px 0 3px 12px;margin:9px 0;font-size:14px;line-height:1.5}
 .hide{display:none}
+.login{padding-top:max(48px,env(safe-area-inset-top))}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ac)}.logo .ic{width:24px;height:24px}
+.wordmark{font-weight:800;letter-spacing:.26em;font-size:14px}
+.lh{font-size:32px;letter-spacing:-.03em;line-height:1.12;margin-bottom:12px}
+.feat{display:grid;gap:12px;margin:26px 0 30px}.feat div{display:flex;gap:12px;align-items:center;color:var(--tx);font-size:14.5px}
+.feat .ic{color:var(--ac);width:20px;height:20px}
+.gbtn{width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;padding:14px;gap:12px;font-size:15px}
+@media(max-width:420px){.avwrap{width:118px}.hero2{gap:12px}}
 </style>
 </head>
 <body>
@@ -67,12 +106,17 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const weekStart=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
 const dayName=s=>new Date(s+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
 
+const IC={"triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>", "chart-line": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/> <path d=\"m19 9-5 5-4-4-3 3\"/>", "wine": "<path d=\"M8 22h8\"/> <path d=\"M7 10h10\"/> <path d=\"M12 15v7\"/> <path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5\"/>", "beef": "<path d=\"M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3\"/> <path d=\"m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5\"/> <circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\"/>", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "bed": "<path d=\"M2 4v16\"/> <path d=\"M2 8h18a2 2 0 0 1 2 2v10\"/> <path d=\"M2 17h20\"/> <path d=\"M6 8v9\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/> <circle cx=\"12\" cy=\"7\" r=\"4\"/>", "cloud-check": "<path d=\"m17 15-5.5 5.5L9 18\"/> <path d=\"M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327\"/>", "clipboard-paste": "<path d=\"M12 14h8\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v2.37\"/> <path d=\"m17 17 3-3-3-3\"/> <path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>", "brain": "<path d=\"M12 18V5\"/> <path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/> <path d=\"M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294\"/> <path d=\"M17.996 5.125a4 4 0 0 1 2.526 5.77\"/> <path d=\"M18 18a4 4 0 0 0 2-7.465\"/> <path d=\"M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517\"/> <path d=\"M6 18a4 4 0 0 1-2-7.465\"/> <path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\"/>", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/> <path d=\"M20 2v4\"/> <path d=\"M22 4h-4\"/> <circle cx=\"4\" cy=\"20\" r=\"2\"/>", "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\"/>", "x": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>", "cigarette": "<path d=\"M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14\"/> <path d=\"M18 8c0-2.5-2-2.5-2-5\"/> <path d=\"M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/> <path d=\"M22 8c0-2.5-2-2.5-2-5\"/> <path d=\"M7 12v4\"/>", "meh": "<path d=\"M15 10V9\"/> <path d=\"M8 16h8\"/> <path d=\"M9 10V9\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "log-out": "<path d=\"m16 17 5-5-5-5\"/> <path d=\"M21 12H9\"/> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/> <path d=\"M7 2v20\"/> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\"/>", "download": "<path d=\"M12 15V3\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/> <path d=\"m7 10 5 5 5-5\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m16 9-5.5 5.5L8 12\"/>", "image-plus": "<path d=\"M16 5h6\"/> <path d=\"M19 2v6\"/> <path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"/> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/>", "frown": "<path d=\"M15 10V9\"/> <path d=\"M9 10V9\"/> <path d=\"M9 16a5 5 0 0 1 6 0\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "flame-kindling": "<path d=\"M12 2c1 3 2.5 3.5 3.5 4.5A5 5 0 0 1 17 10a5 5 0 1 1-10 0c0-.3 0-.6.1-.9a2 2 0 1 0 3.3-2C8 4.5 11 2 12 2\"/> <path d=\"m5 22 14-4\"/> <path d=\"m5 18 14 4\"/>", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/> <path d=\"M4 22h16\"/> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>", "plus": "<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "watch": "<path d=\"M12 10v2.2l1.6 1\"/> <path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\"/> <path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\"/> <circle cx=\"12\" cy=\"12\" r=\"6\"/>", "scale": "<path d=\"M12 3v18\"/> <path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/> <path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/> <path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/> <path d=\"M7 21h10\"/>", "wand-sparkles": "<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/> <path d=\"m14 7 3 3\"/> <path d=\"M5 6v4\"/> <path d=\"M19 14v4\"/> <path d=\"M10 2v2\"/> <path d=\"M7 8H3\"/> <path d=\"M21 16h-4\"/> <path d=\"M11 3H9\"/>", "smile": "<path d=\"M15 10V9\"/> <path d=\"M16.472 15a6 6 0 0 1-8.943 0\"/> <path d=\"M9 10V9\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>", "cloud-off": "<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/> <path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/> <path d=\"m2 2 20 20\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/> <path d=\"m15 5 4 4\"/>", "trash-2": "<path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/> <path d=\"m2.5 21.5 1.4-1.4\"/> <path d=\"m20.1 3.9 1.4-1.4\"/> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/> <path d=\"m9.6 14.4 4.8-4.8\"/>", "pill": "<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7\"/> <path d=\"m8.5 8.5 7 7\"/>", "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>", "upload": "<path d=\"M12 3v12\"/> <path d=\"m17 8-5-5-5 5\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>", "timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/> <circle cx=\"12\" cy=\"14\" r=\"8\"/>", "heart-pulse": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>", "trending-up": "<path d=\"M16 7h6v6\"/> <path d=\"m22 7-8.5 8.5-5-5L2 17\"/>"};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const paint=h=>{app.innerHTML=h.replace(/\{\{([\w-]+)\}\}/g,(_,n)=>ic(n))};
+const GSVG='<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
 /* ============ Nube (Supabase): login con Google + datos por usuario + IA con key oculta ============ */
 /* Completá estos dos valores (son públicos por diseño) cuando tengas tu proyecto Supabase. Ver SETUP-LOGIN.md */
 const CFG={url:'https://ljtlfoniadmhuvoepaxp.supabase.co',key:'sb_publishable_CZJ01WKKvFLewkIsH7MyQg_CCICPFvN',fn:'smart-worker'};
 const CLOUD=!!(CFG.url&&CFG.key&&window.supabase);
 let sb=null,USER=null,guest=false,KEY='state',sync='',syncErr='',pushT=null;
-const syncTxt=()=>CLOUD&&USER?(sync==='error'?' · ⚠️ '+(syncErr||'sin sincronizar'):sync==='ok'?' · ☁️ guardado':''):'';
+const syncTxt=()=>CLOUD&&USER?(sync==='error'?' · '+(syncErr||'Sin sincronizar'):sync==='ok'?' · Guardado':''):'';
 const updateSync=()=>{const e=document.querySelector('#syncI');if(e)e.textContent=syncTxt()};
 
 /* ============ Almacenamiento (IndexedDB, todo local) ============ */
@@ -156,20 +200,20 @@ const level=()=>Math.floor(Math.sqrt(xp()/6))+1;
 function mood(){
   const t=today(),y=addDays(t,-1);let p=50,why=[];
   const last=lastWorkout(),since=last?diffDays(t,last):99,st=streak();
-  if(S.workouts.some(w=>w.went&&w.d===t)){const bw=S.workouts.find(w=>w.went&&w.d===t);p+=20+Math.min(8,(bw.kcal||0)/60);why.push('entrenaste hoy 💪')}
+  if(S.workouts.some(w=>w.went&&w.d===t)){const bw=S.workouts.find(w=>w.went&&w.d===t);p+=20+Math.min(8,(bw.kcal||0)/60);why.push('entrenaste hoy')}
   else if(since>2){p-=Math.min(30,(since-2)*8);why.push(since>=99?'todavía no entrenaste':`llevas ${since} días sin gym`)}
   p+=Math.min(st*2,20);
   const ms=S.meals.filter(m=>m.d===t||m.d===y);let avg=null;
-  if(ms.length){avg=ms.reduce((s,m)=>s+m.score,0)/ms.length;p+=(avg-5.5)*6;why.push(avg>=7?'comiste bien 🥗':avg<=4?'comida pesada 🍔':'comida normal')}
-  const dt=drinksOn(t),dy=drinksOn(y);p-=dt*8+dy*4;if(dt||dy)why.push('alcohol 🍺');
+  if(ms.length){avg=ms.reduce((s,m)=>s+m.score,0)/ms.length;p+=(avg-5.5)*6;why.push(avg>=7?'comiste bien':avg<=4?'comida pesada':'comida normal')}
+  const dt=drinksOn(t),dy=drinksOn(y);p-=dt*8+dy*4;if(dt||dy)why.push('alcohol');
   const rc=recovery();if(rc){p+=(rc.sc-60)*0.25;why.push('recuperación '+rc.sc)}
   p=Math.round(clamp(p,0,100));
   let m=p>=80?'epic':p>=62?'happy':p>=45?'ok':p>=28?'tired':'sad';
   if(dt>=3)m='drunk';else if(ms.length>=2&&avg<=3.5)m='sick';
-  const wl=well(t);if(wl&&wl.sleepH!=null&&wl.sleepH<5.5&&['epic','happy','ok'].includes(m)){m='tired';why.push('dormiste poco 😴')}
+  const wl=well(t);if(wl&&wl.sleepH!=null&&wl.sleepH<5.5&&['epic','happy','ok'].includes(m)){m='tired';why.push('dormiste poco')}
   return{m,p,why};
 }
-const MOODTXT={epic:'¡A tope! Estoy imparable 🔥',happy:'Me siento genial, sigamos así',ok:'Ando normal... me podés mimar más',tired:'Estoy cansado... necesito movimiento y buena comida',sad:'Te extraño en el gym... 🥺',drunk:'Todo me da vueltas... 🍺',sick:'Uf, esa comida me cayó pesada 🤢'};
+const MOODTXT={epic:'¡A tope! Estoy imparable',happy:'Me siento genial, sigamos así',ok:'Ando normal... me podés mimar más',tired:'Estoy cansado... necesito movimiento y buena comida',sad:'Te extraño en el gym...',drunk:'Todo me da vueltas...',sick:'Uf, esa comida me cayó pesada'};
 
 /* ============ Avatar ============ */
 /* Músculo por ejercicio y desarrollo por zona */
@@ -217,7 +261,14 @@ function avatar(m,st,ml,sex,fx={}){
     return `<path d="M${sx} 134L${100+s*47} 176" stroke="${skin}" stroke-width="${aw}" stroke-linecap="round" fill="none"/>
       ${B>.2?`<circle cx="${100+s*42}" cy="152" r="${3+B*8}" fill="${skin}"/>`:''}<circle cx="${100+s*48}" cy="181" r="${8+B*2}" fill="${skin}"/>`;
   };
-  const acc={epic:'✨',tired:'💤',drunk:'🍺',sick:'🤒',sad:'☁️'}[m]||'';
+  const ACC={
+   epic:'<path d="M150 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/><path d="M168 52l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd166"/>',
+   tired:'<text x="146" y="46" font-size="17" font-weight="700" fill="#8aa0ff">z</text><text x="159" y="34" font-size="13" font-weight="700" fill="#8aa0ff">z</text>',
+   drunk:'<rect x="147" y="28" width="15" height="19" rx="3" fill="#f5b84b"/><rect x="147" y="28" width="15" height="6" rx="3" fill="#fff"/><path d="M162 33h3a3.5 3.5 0 0 1 0 9h-3" stroke="#f5b84b" stroke-width="2.5" fill="none"/>',
+   sick:'<circle cx="150" cy="38" r="3.5" fill="#9bbf63"/><circle cx="160" cy="30" r="2.5" fill="#9bbf63"/><circle cx="165" cy="43" r="2" fill="#9bbf63"/>',
+   sad:'<circle cx="150" cy="40" r="6" fill="#6b7a99"/><circle cx="158" cy="36" r="8" fill="#6b7a99"/><circle cx="167" cy="41" r="6" fill="#6b7a99"/><rect x="150" y="40" width="17" height="7" rx="3" fill="#6b7a99"/>'
+  };
+  const acc=ACC[m]||'';
   return `<svg class="av ${m}" viewBox="0 0 200 240" aria-label="avatar ${m}">
    <ellipse cx="100" cy="232" rx="54" ry="7" fill="#0006"/>
    <g class="bob">
@@ -239,8 +290,8 @@ function avatar(m,st,ml,sex,fx={}){
     ${E}${M}${blush}
     ${fx.bags&&m!=='tired'?'<path d="M77 96q7 5 14 0M109 96q7 5 14 0" stroke="#6b3f7a" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>':''}
     ${fx.cig?'<rect x="104" y="103" width="22" height="4" rx="2" fill="#f4f0e6"/><rect x="123" y="103" width="4" height="4" rx="1" fill="#ff7a3d"/><path d="M127 98q4-6 0-10q4-4 0-9" stroke="#9aa5b1" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>':''}
-    ${acc?`<text x="146" y="46" font-size="24">${acc}</text>`:''}
-    ${st>=3?'<text x="28" y="46" font-size="24">🔥</text>':''}
+    ${acc}
+    ${st>=3?`<g transform="translate(14,22) scale(1.5)" fill="#ff8a3d" fill-opacity=".3" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC.flame}</g>`:''}
    </g></svg>`;
 }
 
@@ -256,9 +307,9 @@ function applyWatch(txt){
   if(!w.name&&w.wtype)w.name=w.wtype;
   return true;
 }
-const watchLine=w=>w.watch?`<div class="mu">⌚ ${w.kcal} kcal · ${w.min} min${w.hr?` · ❤️ ${w.hr} prom / ${w.hrMax} máx`:''}</div>`:'';
-function watchForm(){return `<h2 style="margin-top:0">⌚ Importar del Apple Watch</h2><p class="mu">1) Terminá tu entreno y corré el Atajo "Outgym Watch" en el iPhone. 2) Volvé acá y tocá pegar.</p>
-<button style="width:100%" data-act="watchPaste">📋 Pegar desde el portapapeles</button>
+const watchLine=w=>w.watch?`<div class="mu">{{watch}} ${w.kcal} kcal · ${w.min} min${w.hr?` · {{heart-pulse}} ${w.hr} prom / ${w.hrMax} máx`:''}</div>`:'';
+function watchForm(){return `<h2 style="margin-top:0">{{watch}} Importar del Apple Watch</h2><p class="mu">1) Terminá tu entreno y corré el Atajo "Outgym Watch" en el iPhone. 2) Volvé acá y tocá pegar.</p>
+<button style="width:100%" data-act="watchPaste">{{clipboard-paste}} Pegar desde el portapapeles</button>
 <label>O pegá el texto acá</label><textarea id="w_txt" rows="3" placeholder="OUTGYM|520|48|141|172|Fuerza|2026-12-22"></textarea>
 <div class="row" style="margin-top:12px"><button data-act="watchText">Importar</button><button class="sec" data-act="close">Cancelar</button></div>`}
 async function finishWatch(t){if(!applyWatch(t)){alert('No encontré datos del Atajo (el texto debe empezar con OUTGYM|).');return}await save();close()}
@@ -355,57 +406,58 @@ function advice(){
   const pr=sum(ms,'p'),kc=sum(ms,'kcal');
   if(ms.length&&pr<tg.prot*0.6&&new Date().getHours()>=16)out.push(`Proteína baja hoy (${Math.round(pr)}g de ${tg.prot}g). Sumá huevos, pollo, atún, yogur griego o legumbres.`);
   if(kc>tg.kcal*1.1)out.push(`Ya pasaste tu meta de calorías (${Math.round(kc)}/${tg.kcal}). Cena liviana y mucha agua.`);
-  if(!ms.length)out.push('Todavía no cargaste comidas hoy. Sacale foto a tu próximo plato 📸');
+  if(!ms.length)out.push('Todavía no cargaste comidas hoy. Sacale foto a tu próximo plato.');
   if(drinksWeek()>=6)out.push(`Llevás ${drinksWeek()} tragos esta semana: el alcohol frena la recuperación muscular y suma calorías vacías. Probá bajar a ≤3.`);
-  if(streak()>=7)out.push(`🔥 Racha de ${streak()} entrenos. ¡Nivel disciplina!`);
+  if(streak()>=7)out.push(`Racha de ${streak()} entrenos. ¡Nivel disciplina!`);
   return out;
 }
 
 /* ============ Vistas ============ */
-const tabs=[['hoy','🏠','Hoy'],['comida','🍽️','Comida'],['entreno','🏋️','Entreno'],['gym','📷','Mi gym'],['progreso','📈','Progreso'],['coach','🧠','Coach']];
+const tabs=[['hoy','house','Hoy'],['comida','utensils','Comida'],['entreno','dumbbell','Entreno'],['gym','camera','Mi gym'],['progreso','chart-line','Progreso'],['coach','sparkles','Coach']];
 const scoreCol=s=>s>=8?'#3ddc97':s>=6?'#b5d95c':s>=4?'#ffc857':'#ff6b6b';
 
+function ring(pct,color,val,label,sub){
+  const r=30,c=2*Math.PI*r,o=c*(1-clamp(pct,0,100)/100);
+  return `<div class="ringbox"><svg viewBox="0 0 80 80" width="86" height="86"><circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--card2)" stroke-width="7"/><circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 40 40)"/><text x="40" y="45.5" text-anchor="middle" class="ringv">${val}</text></svg><div class="eyebrow" style="margin-top:8px">${label}</div><div class="mu">${sub}</div></div>`;
+}
 function recCard(){
   const t=today(),wl=well(t),rc=recovery();
-  return `<div class="card"><div class="row sb"><h3>🌙 Recuperación</h3><button class="sec sm" style="flex:none" data-act="well">${wl?'Editar chequeo':'Hacer chequeo'}</button></div>
-  ${rc?`<div class="row" style="margin-top:8px"><div class="big" style="flex:0 0 76px;color:${rc.c}">${rc.sc}</div><div><b style="color:${rc.c}">${rc.t}</b><div class="mu">${rc.s}</div></div></div>
-  <div class="mu" style="margin-top:6px">😴 ${wl.sleepH} h${wl.nap?' + siesta '+wl.nap+' min':''} · 🚬 ${wl.cig||0} · 💧 ${wl.water||0} vasos · 🍺 ${gramsOn(t)} g alcohol</div>`
-  :'<div class="mu">Contame cómo dormiste y cómo venís hoy (20 segundos) y te digo qué tan fuerte conviene entrenar.</div>'}</div>`;
+  return `<div class="card"><div class="row sb" style="align-items:flex-start"><div style="flex:1"><div class="eyebrow">Chequeo de hoy</div>${rc?`<h3 style="color:${rc.c};margin:5px 0 2px">${rc.t}</h3><div class="mu">${rc.s}</div>`:'<h3 style="margin:5px 0 2px">Sin chequeo hoy</h3><div class="mu">Contame cómo dormiste y cómo venís (20 segundos) y te digo qué tan fuerte conviene entrenar.</div>'}</div><button class="sec sm" style="flex:none" data-act="well">{{moon}}${wl?'Editar':'Chequeo'}</button></div>
+  ${rc?`<div class="chips" style="margin-top:12px"><span class="chip">{{bed}}${wl.sleepH} h${wl.nap?' + '+wl.nap+' min siesta':''}</span><span class="chip">{{cigarette}}${wl.cig||0}</span><span class="chip">{{droplet}}${wl.water||0} vasos</span><span class="chip">{{wine}}${gramsOn(t)} g</span></div>`:''}</div>`;
 }
 function vHoy(){
-  const t=today(),{m,p,why}=mood(),tg=targets(),st=streak(),lv=level(),ms=S.meals.filter(x=>x.d===t);
+  const t=today(),{m,p,why}=mood(),tg=targets(),st=streak(),lv=level(),ms=S.meals.filter(x=>x.d===t),rc=recovery();
   const kc=Math.round(sum(ms,'kcal')),pr=Math.round(sum(ms,'p')),went=S.workouts.find(w=>w.d===t&&w.went),skipped=S.workouts.find(w=>w.d===t&&!w.went),nd=nextRoutineDay();
   const nextXp=Math.pow(lv,2)*6,prevXp=Math.pow(lv-1,2)*6,pct=clamp((xp()-prevXp)/(nextXp-prevXp)*100,0,100);
-  return `<div class="row sb"><div><h1>Hola, ${esc(P().name)} 👋</h1><div class="mu">${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}<span id="syncI">${syncTxt()}</span></div></div><button class="sec sm" style="flex:none" data-act="profile">⚙️</button></div>
-  <div class="card hero">${avatar(m,st,muscles(),P().sex,fxNow())}<h3>${esc(P().avName||'Rocky')} · Nivel ${lv}</h3>
-   <div style="margin:4px 0 10px">${MOODTXT[m]}</div>
-   ${(()=>{const e=Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v)[0];return e[1].v>=.15?`<div class="mu">💪 Tu punto fuerte: <b>${e[0]}</b></div>`:''})()}
-   <div class="mu">Energía ${p}/100 ${why.length?'· '+why.join(' · '):''}</div>
-   <div class="bar" style="margin:8px 0"><i style="width:${p}%"></i></div>
-   <div class="mu">XP al próximo nivel</div><div class="bar"><i style="width:${pct}%;background:var(--warn)"></i></div></div>
+  const strong=Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v)[0];
+  return `<div class="row sb top"><div><div class="eyebrow">${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}<span id="syncI">${syncTxt()}</span></div><h1 style="margin-top:4px">Hola, ${esc(P().name)}</h1></div><button class="iconbtn" data-act="profile" aria-label="Perfil">{{settings}}</button></div>
+  <div class="card hero2"><div class="avwrap">${avatar(m,st,muscles(),P().sex,fxNow())}</div>
+   <div style="flex:1;min-width:0"><div class="eyebrow">${esc(P().avName||'Rocky')} · Nivel ${lv}</div><h3 style="margin:5px 0 10px;font-size:17px;line-height:1.3">${MOODTXT[m]}</h3>
+    <div class="chips"><span class="chip">{{flame}}Racha ${st}</span>${strong[1].v>=.15?`<span class="chip">{{dumbbell}}${strong[0]}</span>`:''}</div>
+    <div class="mu" style="margin-top:12px">Energía ${p}%${why.length?' · '+why.join(' · '):''}</div><div class="bar" style="margin:6px 0 10px"><i style="width:${p}%"></i></div>
+    <div class="mu">Próximo nivel</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%;background:var(--warn)"></i></div></div></div>
+  <div class="ringrow">${ring(rc?rc.sc:0,rc?rc.c:'var(--line)',rc?rc.sc:'—','Recuperación',rc?rc.t:'sin chequeo')}${ring(kc/tg.kcal*100,'var(--ac)',kc,'Calorías','de '+tg.kcal)}${ring(pr/tg.prot*100,'var(--info)',pr+'g','Proteína','de '+tg.prot+' g')}</div>
   ${recCard()}
-  <div class="grid3"><div class="stat"><b>🔥 ${st}</b><span class="mu">racha</span></div><div class="stat"><b>${kc}</b><span class="mu">/${tg.kcal} kcal</span></div><div class="stat"><b>${pr}g</b><span class="mu">/${tg.prot}g prot</span></div></div>
-  <div class="card"><h3>¿Fuiste al gym hoy?</h3>
-   ${went?`<p>✅ Registrado${went.name?': <b>'+esc(went.name)+'</b>':''}</p>${watchLine(went)}<button class="sec" data-act="startSession">Cargar detalle del entreno</button>`
-     :`<div class="row" style="margin-top:8px"><button data-act="checkin" data-v="1">✅ Fui</button><button class="sec" data-act="startSession">📝 Fui y cargo series</button><button class="bad" data-act="checkin" data-v="0">${skipped?'Hoy no fui ✓':'❌ No fui'}</button></div>`}
-   ${nd&&!went?`<p class="mu">Rutina sugerida hoy: <b>${esc(nd.name)}</b></p>`:''}</div>
-  <div class="row"><button class="sec" data-act="addMeal">🍽️ Comida</button><button class="sec" data-act="addDrink">🍺 Bebida (${drinksOn(t)} hoy)</button><button class="sec" data-act="watch">⌚ Watch</button></div>
+  <div class="card"><div class="eyebrow">Entrenamiento de hoy</div>
+   ${went?`<h3 style="margin:6px 0 4px;color:var(--ac)">{{circle-check}} Entreno registrado${went.name?' · '+esc(went.name):''}</h3>${watchLine(went)}<button class="sec" style="margin-top:10px" data-act="startSession">Cargar detalle del entreno</button>`
+     :`<h3 style="margin:6px 0 4px">¿Fuiste al gym hoy?</h3>${nd?`<div class="mu">Sugerido: ${esc(nd.name)}</div>`:''}<div class="row" style="margin-top:12px"><button data-act="checkin" data-v="1">Fui</button><button class="sec" data-act="startSession">Fui y cargo series</button><button class="bad" data-act="checkin" data-v="0">${skipped?'No fui (anotado)':'No fui'}</button></div>`}</div>
+  <div class="qa"><button data-act="addMeal">{{utensils}}Comida</button><button data-act="addDrink">{{wine}}Bebida</button><button data-act="watch">{{watch}}Watch</button><button data-act="startSession" data-i="free">{{dumbbell}}Entreno</button></div>
   <h2>Tu coach dice</h2>${advice().map(a=>`<div class="tip">${esc(a)}</div>`).join('')}`;
 }
 
 function vComida(){
   const t=today(),ms=S.meals.filter(x=>x.d===t).reverse(),tg=targets();
   const rk=foodRank(),best=[...rk].sort((a,b)=>b.avg-a.avg).filter(f=>f.avg>=6).slice(0,5),worst=[...rk].sort((a,b)=>a.avg-b.avg).filter(f=>f.avg<5.5).slice(0,5);
-  const row=m=>`<div class="card meal">${m.photo?`<img src="${m.photo}">`:'<div style="width:56px;height:56px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:26px">🍽️</div>'}
-   <div style="flex:1"><b>${esc(m.name)}</b> ${m.feel==='good'?'😊':m.feel==='bad'?'🤢':''}<div class="mu">${m.t||''} · ${Math.round(m.kcal||0)} kcal · P${Math.round(m.p||0)} C${Math.round(m.c||0)} G${Math.round(m.f||0)}</div>${m.note?`<div class="mu">${esc(m.note)}</div>`:''}</div>
-   <div class="score" style="background:${scoreCol(m.score)}">${m.score}</div><button class="sec sm" style="flex:none" data-act="delMeal" data-id="${m.id}">✕</button></div>`;
-  const rrow=(f,i)=>`<div class="row sb" style="padding:4px 0"><span>${i+1}. ${esc(f.name)}</span><span class="mu" style="flex:none">${f.n}× · ${f.good?'😊'+f.good:''} ${f.bad?'🤢'+f.bad:''}</span></div>`;
+  const row=m=>`<div class="card meal">${m.photo?`<img src="${m.photo}">`:'<div style="width:56px;height:56px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:26px">{{utensils}}</div>'}
+   <div style="flex:1"><b>${esc(m.name)}</b> ${m.feel==='good'?'{{smile}}':m.feel==='bad'?'{{frown}}':''}<div class="mu">${m.t||''} · ${Math.round(m.kcal||0)} kcal · P${Math.round(m.p||0)} C${Math.round(m.c||0)} G${Math.round(m.f||0)}</div>${m.note?`<div class="mu">${esc(m.note)}</div>`:''}</div>
+   <div class="score" style="background:${scoreCol(m.score)}">${m.score}</div><button class="sec sm" style="flex:none" data-act="delMeal" data-id="${m.id}">{{x}}</button></div>`;
+  const rrow=(f,i)=>`<div class="row sb" style="padding:4px 0"><span>${i+1}. ${esc(f.name)}</span><span class="mu" style="flex:none">${f.n}× · ${f.good?'{{smile}}'+f.good:''} ${f.bad?'{{frown}}'+f.bad:''}</span></div>`;
   return `<h1>Comida</h1><div class="mu">Meta: ${tg.kcal} kcal · ${tg.prot} g proteína</div>
-  <button style="width:100%;margin:10px 0" data-act="addMeal">📸 Agregar comida</button>
+  <button style="width:100%;margin:10px 0" data-act="addMeal">{{camera}} Agregar comida</button>
   <h2>Hoy</h2>${ms.length?ms.map(row).join(''):'<div class="card mu">Sin comidas hoy. Sacale foto a tu plato.</div>'}
-  <h2>🏆 Ranking de lo que comés</h2>
+  <h2>{{trophy}} Ranking de lo que comés</h2>
   <div class="card"><h3 style="color:var(--ac)">Lo mejor</h3>${best.length?best.map(rrow).join(''):'<div class="mu">Cargá más comidas para armar el ranking.</div>'}</div>
-  <div class="card"><h3 style="color:var(--bad)">Lo peor</h3>${worst.length?worst.map(rrow).join(''):'<div class="mu">Nada por ahora 👌</div>'}</div>
+  <div class="card"><h3 style="color:var(--bad)">Lo peor</h3>${worst.length?worst.map(rrow).join(''):'<div class="mu">Nada por ahora </div>'}</div>
   <h2>Qué te hace bien / mal</h2><div class="card">${insights().map(i=>`<div class="tip">${esc(i)}</div>`).join('')}</div>
   <h2>Historial</h2>${S.meals.filter(m=>m.d!==t).slice(-15).reverse().map(m=>`<div class="mu" style="margin-top:6px">${dayName(m.d)}</div>`+row(m)).join('')||'<div class="mu">—</div>'}`;
 }
@@ -417,14 +469,14 @@ function vEntreno(){
    ${hasAI()?'<div class="mu">Con IA activada: se arma con tus máquinas y tu perfil.</div>':'<div class="mu">Se arma según las máquinas de tu gym, tu objetivo y días por semana.</div>'}
    ${S.routine.length?S.routine.map((d,i)=>`<div class="card" style="background:var(--card2)"><div class="row sb"><b>Día ${i+1} · ${esc(d.name)}</b><button class="sm" style="flex:none" data-act="startSession" data-i="${i}">Empezar</button></div>
      ${d.exercises.map(e=>`<div class="mu">• ${esc(e.name)} — ${e.sets}×${e.reps}</div>`).join('')}</div>`).join(''):'<p class="mu">Primero cargá las máquinas de tu gym (pestaña "Mi gym") y generá tu rutina.</p>'}</div>
-  <div class="row"><button class="sec" data-act="startSession" data-i="free">➕ Entreno libre</button><button class="sec" data-act="watch">⌚ Importar Watch</button></div>
-  <h2>Historial</h2>${wk.map(w=>`<div class="card"><div class="row sb"><b>${dayName(w.d)}${w.name?' · '+esc(w.name):''}</b><button class="sec sm" style="flex:none" data-act="delWork" data-id="${w.id}">✕</button></div>
+  <div class="row"><button class="sec" data-act="startSession" data-i="free">{{plus}} Entreno libre</button><button class="sec" data-act="watch">{{watch}} Importar Watch</button></div>
+  <h2>Historial</h2>${wk.map(w=>`<div class="card"><div class="row sb"><b>${dayName(w.d)}${w.name?' · '+esc(w.name):''}</b><button class="sec sm" style="flex:none" data-act="delWork" data-id="${w.id}">{{x}}</button></div>
    ${watchLine(w)}${(w.exercises||[]).map(e=>`<div class="mu">${esc(e.name)}: ${e.sets.map(s=>`${s.kg||0}kg×${s.reps}`).join(', ')}</div>`).join('')||'<div class="mu">Sin detalle</div>'}</div>`).join('')||'<div class="mu">Aún no hay entrenos.</div>'}`;
 }
 
 function vGym(){
   return `<h1>Mi gym</h1><div class="mu">Sacale foto a cada máquina. Con eso armo tu rutina. ${hasAI()?'La IA reconoce la máquina por vos.':'(Ponele nombre y músculo; con API key la reconoce sola.)'}</div>
-  <button style="width:100%;margin:10px 0" data-act="addMachine">📷 Agregar máquina</button>
+  <button style="width:100%;margin:10px 0" data-act="addMachine">{{camera}} Agregar máquina</button>
   <div class="grid2">${S.machines.map(m=>`<div class="card mach">${m.photo?`<img src="${m.photo}">`:''}<b>${esc(m.name)}</b><div class="mu">${esc(m.muscle)}</div><button class="sec sm" data-act="delMachine" data-id="${m.id}" style="margin-top:6px;width:100%">Quitar</button></div>`).join('')}</div>
   ${S.machines.length?'':'<div class="card mu">Todavía no cargaste máquinas.</div>'}`;
 }
@@ -458,36 +510,36 @@ function vProgreso(){
   <div class="card"><h3>Peso</h3>${lineChart(w,' kg')}<div class="row" style="margin-top:8px"><input id="newW" type="number" step="0.1" placeholder="Peso hoy (kg)"><button data-act="addWeight" style="flex:none">Guardar</button></div></div>
   <div class="card"><h3>Desarrollo muscular (series totales)</h3><div class="mu">Tu avatar marca más las zonas que más entrenás. Hace falta cargar series en el entreno.</div>${Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v).map(([k,o])=>`<div class="row sb" style="margin-top:6px"><span style="flex:0 0 80px">${k}</span><div class="bar" style="flex:1"><i style="width:${o.v*100}%"></i></div><span class="mu" style="flex:0 0 40px;text-align:right">${o.sets}</span></div>`).join('')}</div>
   <div class="card"><h3>Entrenos por semana</h3>${weeklyBars(w0=>workDates().filter(d=>inWeek(d,w0)).length,'var(--ac)')}</div>
-  <div class="card"><h3>Alcohol por semana (gramos) 🍺</h3>${weeklyBars(w0=>Math.round(S.drinks.filter(d=>inWeek(d.d,w0)).reduce((s,x)=>s+gramsOf(x),0)),'#f08fc9')}
-   <div class="mu">Esta semana: ${gramsWeek()} g de alcohol puro (~${Math.round(gramsWeek()/10)} tragos estándar)${gramsWeek()>100?' ⚠️ por encima de la referencia de bajo riesgo (~100 g/semana)':''}</div></div>
-  <div class="card"><h3>Sueño (últimos 14 días) 😴</h3>${sleepBars()}<div class="mu">${sleepAvgTxt()}</div></div>
-  <div class="card"><h3>Cigarrillos por semana 🚬</h3>${weeklyBars(w0=>Object.entries(S.wellness||{}).filter(([d])=>inWeek(d,w0)).reduce((s,[,v])=>s+(v.cig||0),0),'#9aa5b1')}</div>
+  <div class="card"><h3>Alcohol por semana (gramos) {{wine}}</h3>${weeklyBars(w0=>Math.round(S.drinks.filter(d=>inWeek(d.d,w0)).reduce((s,x)=>s+gramsOf(x),0)),'#f08fc9')}
+   <div class="mu">Esta semana: ${gramsWeek()} g de alcohol puro (~${Math.round(gramsWeek()/10)} tragos estándar)${gramsWeek()>100?' {{triangle-alert}} por encima de la referencia de bajo riesgo (~100 g/semana)':''}</div></div>
+  <div class="card"><h3>Sueño (últimos 14 días) {{bed}}</h3>${sleepBars()}<div class="mu">${sleepAvgTxt()}</div></div>
+  <div class="card"><h3>Cigarrillos por semana {{cigarette}}</h3>${weeklyBars(w0=>Object.entries(S.wellness||{}).filter(([d])=>inWeek(d,w0)).reduce((s,[,v])=>s+(v.cig||0),0),'#9aa5b1')}</div>
   <div class="card"><h3>Patrones</h3>${insights().map(i=>`<div class="tip">${esc(i)}</div>`).join('')}</div>`;
 }
 
 function vCoach(){
-  return `<h1>Coach 🧠</h1>
+  return `<h1>Coach {{sparkles}}</h1>
   <div class="card"><h3>Consejos de hoy</h3>${advice().map(a=>`<div class="tip">${esc(a)}</div>`).join('')}</div>
   ${hasAI()?`<div class="card"><h3>Chatear con tu coach / nutricionista</h3><div id="chat">${S.chat.slice(-12).map(c=>`<div class="msg ${c.role==='user'?'u':'a'}">${esc(c.content)}</div>`).join('')||'<div class="mu">Preguntame lo que quieras: qué cenar, cómo progresar en press, cómo reemplazar una máquina...</div>'}</div>
    <div class="row" style="margin-top:8px"><textarea id="chatIn" rows="2" placeholder="Escribí tu pregunta...">${esc(tmp.draft||'')}</textarea><button data-act="send" style="flex:none" id="sendBtn">Enviar</button></div></div>`
-  :`<div class="card"><h3>Activá el chat con IA (opcional)</h3><p class="mu">La app ya funciona completa sin IA. Si querés que el coach analice fotos de comida y máquinas, y charle con vos, ${CLOUD?'iniciá sesión con Google en ⚙️ Perfil.':'pegá tu API key de Anthropic en ⚙️ Perfil. La key queda sólo en tu navegador.'}</p><button class="sec" data-act="profile">Abrir perfil</button></div>`}`;
+  :`<div class="card"><h3>Activá el chat con IA (opcional)</h3><p class="mu">La app ya funciona completa sin IA. Si querés que el coach analice fotos de comida y máquinas, y charle con vos, ${CLOUD?'iniciá sesión con Google en {{settings}} Perfil.':'pegá tu API key de Anthropic en {{settings}} Perfil. La key queda sólo en tu navegador.'}</p><button class="sec" data-act="profile">Abrir perfil</button></div>`}`;
 }
 
 /* ============ Modales ============ */
 const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
 const keyBlock=(p,first)=>CLOUD
-  ?(USER?(first?'':`<div class="card" style="background:var(--card2)">☁️ Sesión: <b>${esc(USER.email)}</b><div class="mu">Tus datos se guardan en tu cuenta. La IA usa la key del servidor (no se ve acá).</div><button class="sec sm" data-act="logout" style="margin-top:8px">Cerrar sesión</button></div>`)
+  ?(USER?(first?'':`<div class="card" style="background:var(--card2)">{{cloud-check}} Sesión: <b>${esc(USER.email)}</b><div class="mu">Tus datos se guardan en tu cuenta. La IA usa la key del servidor (no se ve acá).</div><button class="sec sm" data-act="logout" style="margin-top:8px">Cerrar sesión</button></div>`)
     :`<button class="sec" data-act="login" style="width:100%;margin-top:12px">Entrar con Google para guardar en la nube y usar la IA</button>`)
   :`<label>API key de Anthropic (opcional: análisis de fotos + chat)</label><input id="p_key" type="password" placeholder="sk-ant-..." value="${esc(p.apiKey||'')}"><div class="mu">Se guarda sólo en este navegador. Si la usás, tus fotos/consultas se envían a Anthropic.</div>`;
-const loginView=()=>`<main style="text-align:center;padding-top:30px"><h1 style="font-size:34px">Outgym 💪</h1><p class="mu">Tu entrenador personal y nutricionista</p>
-<div style="margin:10px 0">${avatar('happy',3,{pecho:{v:.3},espalda:{v:.3},piernas:{v:.3},hombros:{v:.5},brazos:{v:.4},core:{v:.3}},'m')}</div>
-<button style="width:100%;padding:14px" data-act="login">Entrar con Google</button>
-<div style="margin-top:10px"><button class="sec" data-act="guest" style="width:100%">Usar sin cuenta (sólo en este dispositivo)</button></div>
-<p class="mu" id="loginErr"></p></main>`;
+const loginView=()=>`<main class="login"><div class="brand"><div class="logo">{{dumbbell}}</div><div class="wordmark">OUTGYM</div></div>
+<h1 class="lh">Tu entrenador personal y nutricionista.</h1><p class="mu" style="font-size:15px">Entrenamiento, comida, sueño y recuperación en un solo lugar, con un avatar que refleja tus hábitos.</p>
+<div class="feat"><div>{{dumbbell}}<span>Rutinas armadas con las máquinas de tu gimnasio</span></div><div>{{utensils}}<span>Análisis de tus comidas con una foto</span></div><div>{{moon}}<span>Sueño y recuperación para entrenar mejor</span></div><div>{{chart-line}}<span>Progreso y patrones de lo que te hace bien</span></div></div>
+<button class="gbtn" data-act="login">${GSVG}<span>Continuar con Google</span></button>
+<button class="sec" style="width:100%;margin-top:10px" data-act="guest">Usar sin cuenta</button><div class="mu" style="margin-top:10px">Sin cuenta, tus datos quedan sólo en este dispositivo.</div><p class="mu" id="loginErr"></p></main>`;
 function profileForm(first){
   const gn=USER&&USER.user_metadata&&USER.user_metadata.full_name?USER.user_metadata.full_name.split(' ')[0]:'';
   const p=S.profile||{name:gn,avName:'Rocky',sex:'m',age:30,height:175,weight:75,goal:'lose',act:1.375,days:4,notes:'',apiKey:''};
-  return `<h2 style="margin-top:0">${first?'Bienvenido a Outgym 💪':'Tu perfil'}</h2>
+  return `<h2 style="margin-top:0">${first?'Bienvenido a Outgym {{dumbbell}}':'Tu perfil'}</h2>
   <label>Tu nombre</label><input id="p_name" value="${esc(p.name)}"><label>Nombre de tu avatar</label><input id="p_av" value="${esc(p.avName||'Rocky')}">
   <div class="grid2"><div><label>Sexo</label><select id="p_sex">${opt('m','Hombre',p.sex)}${opt('f','Mujer',p.sex)}</select></div><div><label>Edad</label><input id="p_age" type="number" value="${p.age}"></div>
   <div><label>Estatura (cm)</label><input id="p_h" type="number" value="${p.height}"></div><div><label>Peso (kg)</label><input id="p_w" type="number" step="0.1" value="${first?p.weight:lastWeight()}"></div></div>
@@ -497,23 +549,23 @@ function profileForm(first){
   <label>Lesiones, límites o cosas que hacés (running, fútbol...)</label><textarea id="p_notes" rows="2">${esc(p.notes)}</textarea>
 ${keyBlock(p,first)}
   <div class="row" style="margin-top:14px"><button data-act="saveProfile" data-first="${first?1:0}">Guardar</button>${first?'':'<button class="sec" data-act="close">Cerrar</button>'}</div>
-  ${first?'':`<h3 style="margin-top:18px">Copia de seguridad</h3><div class="row"><button class="sec" data-act="export">⬇️ Exportar datos</button><label class="btn sec" style="margin:0;color:var(--tx)">⬆️ Importar<input type="file" accept=".json" id="imp" class="hide"></label></div>`}`;
+  ${first?'':`<h3 style="margin-top:18px">Copia de seguridad</h3><div class="row"><button class="sec" data-act="export">{{download}} Exportar datos</button><label class="btn sec" style="margin:0;color:var(--tx)">{{upload}} Importar<input type="file" accept=".json" id="imp" class="hide"></label></div>`}`;
 }
 function mealForm(){
   return `<h2 style="margin-top:0">Agregar comida</h2>
-  <label class="btn sec" style="display:block;color:var(--tx)">📸 Sacar / elegir foto<input type="file" accept="image/*" id="mealPhoto" class="hide"></label><img id="mealPrev" class="photo hide">
-  ${hasAI()?'<button class="sec" style="width:100%;margin-top:8px" data-act="aiMeal" id="aiBtn">✨ Analizar foto con IA</button>':''}
+  <label class="btn sec" style="display:block;color:var(--tx)">{{camera}} Sacar / elegir foto<input type="file" accept="image/*" id="mealPhoto" class="hide"></label><img id="mealPrev" class="photo hide">
+  ${hasAI()?'<button class="sec" style="width:100%;margin-top:8px" data-act="aiMeal" id="aiBtn">{{sparkles}} Analizar foto con IA</button>':''}
   <label>¿Qué comiste?</label><input id="m_name" placeholder="Ej: milanesa con puré">
   <div class="grid2"><div><label>Calorías</label><input id="m_kcal" type="number"></div><div><label>Proteína (g)</label><input id="m_p" type="number"></div><div><label>Carbos (g)</label><input id="m_c" type="number"></div><div><label>Grasas (g)</label><input id="m_f" type="number"></div></div>
   <label>Puntaje saludable: <b id="sv">6</b>/10</label><input id="m_score" type="range" min="1" max="10" value="6" oninput="sv.textContent=this.value">
-  <label>¿Cómo te cayó?</label><div class="seg" id="feel"><button class="sec" data-act="feel" data-v="good">😊 Bien</button><button class="sec on" data-act="feel" data-v="">😐 Normal</button><button class="sec" data-act="feel" data-v="bad">🤢 Mal</button></div>
+  <label>¿Cómo te cayó?</label><div class="seg" id="feel"><button class="sec" data-act="feel" data-v="good">{{smile}} Bien</button><button class="sec on" data-act="feel" data-v="">{{meh}} Normal</button><button class="sec" data-act="feel" data-v="bad">{{frown}} Mal</button></div>
   <label>Nota</label><input id="m_note" placeholder="hinchazón, energía, sueño...">
   <div class="row" style="margin-top:14px"><button data-act="saveMeal">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
 }
 function machineForm(){
   return `<h2 style="margin-top:0">Agregar máquina</h2>
-  <label class="btn sec" style="display:block;color:var(--tx)">📷 Foto de la máquina<input type="file" accept="image/*" id="machPhoto" class="hide"></label><img id="machPrev" class="photo hide">
-  ${hasAI()?'<button class="sec" style="width:100%;margin-top:8px" data-act="aiMachine" id="aiBtn">✨ Reconocer con IA</button>':''}
+  <label class="btn sec" style="display:block;color:var(--tx)">{{camera}} Foto de la máquina<input type="file" accept="image/*" id="machPhoto" class="hide"></label><img id="machPrev" class="photo hide">
+  ${hasAI()?'<button class="sec" style="width:100%;margin-top:8px" data-act="aiMachine" id="aiBtn">{{sparkles}} Reconocer con IA</button>':''}
   <label>Nombre</label><input id="mc_name" placeholder="Ej: Prensa de piernas">
   <label>Músculo principal</label><select id="mc_mu">${MUSCLES.map(m=>opt(m,m,'')).join('')}</select>
   <div class="row" style="margin-top:14px"><button data-act="saveMachine">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
@@ -524,42 +576,42 @@ function drinkCalc(){const g=Math.round((+$('#d_n').value||0)*(+$('#d_ml').value
 function openDrink(){open(drinkForm());drinkCalc()}
 function drinkForm(){
   const f=Object.values(DRINKS)[0];
-  return `<h2 style="margin-top:0">Registrar alcohol 🍺</h2><label>Bebida</label><select id="d_type" onchange="drinkPreset()">${Object.keys(DRINKS).map(x=>opt(x,x,'')).join('')}</select>
+  return `<h2 style="margin-top:0">Registrar alcohol {{wine}}</h2><label>Bebida</label><select id="d_type" onchange="drinkPreset()">${Object.keys(DRINKS).map(x=>opt(x,x,'')).join('')}</select>
   <div class="grid3"><div><label>Cantidad</label><input id="d_n" type="number" value="1" min="1" oninput="drinkCalc()"></div><div><label>ml cada una</label><input id="d_ml" type="number" value="${f[0]}" oninput="drinkCalc()"></div><div><label>% alcohol</label><input id="d_abv" type="number" step="0.5" value="${f[1]}" oninput="drinkCalc()"></div></div>
   <div class="card" style="background:var(--card2)">Alcohol puro: <b id="d_g">0</b> g · <b id="d_u">0</b> tragos estándar (10 g c/u)</div>
   <div class="row"><button data-act="saveDrink">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>
-  <h3 style="margin-top:16px">Hoy · ${gramsOn(today())} g</h3>${S.drinks.filter(x=>x.d===today()).map(x=>`<div class="row sb"><span>${esc(x.type)} × ${x.n} · ${gramsOf(x)} g</span><button class="sec sm" style="flex:none" data-act="delDrink" data-id="${x.id}">✕</button></div>`).join('')||'<div class="mu">Nada registrado. ¡Bien!</div>'}`;
+  <h3 style="margin-top:16px">Hoy · ${gramsOn(today())} g</h3>${S.drinks.filter(x=>x.d===today()).map(x=>`<div class="row sb"><span>${esc(x.type)} × ${x.n} · ${gramsOf(x)} g</span><button class="sec sm" style="flex:none" data-act="delDrink" data-id="${x.id}">{{x}}</button></div>`).join('')||'<div class="mu">Nada registrado. ¡Bien!</div>'}`;
 }
 function wellForm(){
   const w=well(today())||{};tmp.w={sleepQ:w.sleepQ||3,stress:w.stress||3};
   const seg=(g,cur,labels)=>`<div class="seg">${labels.map((l,i)=>`<button class="sec ${cur===i+1?'on':''}" data-act="seg" data-g="${g}" data-v="${i+1}">${l}</button>`).join('')}</div>`;
-  return `<h2 style="margin-top:0">🌙 Chequeo de hoy</h2>
+  return `<h2 style="margin-top:0">{{moon}} Chequeo de hoy</h2>
   <div class="grid2"><div><label>Horas dormidas anoche</label><input id="w_sleep" type="number" step="0.5" min="0" max="16" value="${w.sleepH??''}" placeholder="7.5"></div><div><label>Siesta (minutos)</label><input id="w_nap" type="number" min="0" value="${w.nap??''}" placeholder="0"></div>
   <div><label>Cigarrillos hoy</label><input id="w_cig" type="number" min="0" value="${w.cig??''}" placeholder="0"></div><div><label>Agua (vasos de 250 ml)</label><input id="w_water" type="number" min="0" value="${w.water??''}" placeholder="8"></div></div>
-  <label>Calidad del sueño</label>${seg('sleepQ',tmp.w.sleepQ,['😫','😕','😐','🙂','😄'])}
-  <label>Estrés hoy (1 tranquilo · 5 muy estresado)</label>${seg('stress',tmp.w.stress,['😌','🙂','😐','😟','😫'])}
+  <label>Calidad del sueño</label>${seg('sleepQ',tmp.w.sleepQ,['1','2','3','4','5'])}
+  <label>Estrés hoy (1 tranquilo · 5 muy estresado)</label>${seg('stress',tmp.w.stress,['1','2','3','4','5'])}
   <label>Dolor o molestias</label><input id="w_pain" value="${esc(w.pain||'')}" placeholder="Ej: rodilla derecha (vacío si no hay)">
-  <div class="mu" style="margin-top:8px">Las bebidas alcohólicas se cargan con el botón 🍺 de Hoy.</div>
+  <div class="mu" style="margin-top:8px">Las bebidas alcohólicas se cargan con el botón {{wine}} de Hoy.</div>
   <div class="row" style="margin-top:14px"><button data-act="saveWell">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
 }
 function sessionForm(){
   const s=tmp.session;
   return `<h2 style="margin-top:0">${esc(s.name||'Entreno libre')}</h2>
-  ${s.exercises.map((e,i)=>{const ls=lastSets(e.name);return `<div class="card" style="background:var(--card2)"><div class="row sb"><b>${esc(e.name)}</b><button class="sec sm" style="flex:none" data-act="rmEx" data-i="${i}">✕</button></div>
+  ${s.exercises.map((e,i)=>{const ls=lastSets(e.name);return `<div class="card" style="background:var(--card2)"><div class="row sb"><b>${esc(e.name)}</b><button class="sec sm" style="flex:none" data-act="rmEx" data-i="${i}">{{x}}</button></div>
    ${ls?`<div class="mu">Última vez: ${ls.map(x=>`${x.kg||0}×${x.reps}`).join(', ')}</div>`:''}
    ${e.sets.map((st,j)=>`<div class="set"><span class="mu">${j+1}</span><input type="number" step="0.5" placeholder="kg" value="${st.kg}" data-s="kg" data-i="${i}" data-j="${j}"><input type="number" placeholder="reps" value="${st.reps}" data-s="reps" data-i="${i}" data-j="${j}"></div>`).join('')}
    <button class="sec sm" data-act="addSet" data-i="${i}">+ serie</button></div>`}).join('')}
   <button class="sec" style="width:100%" data-act="addEx">+ Agregar ejercicio</button>
-  <div class="row" style="margin-top:14px"><button data-act="saveSession">✅ Terminar entreno</button><button class="sec" data-act="close">Cancelar</button></div>`;
+  <div class="row" style="margin-top:14px"><button data-act="saveSession">{{circle-check}} Terminar entreno</button><button class="sec" data-act="close">Cancelar</button></div>`;
 }
 
 /* ============ Render ============ */
 function render(){
   const y=window.scrollY;
-  if(CLOUD&&!USER&&!guest){app.innerHTML=loginView();return}
-  if(!S.profile){app.innerHTML=`<main>${profileForm(true)}</main>`;return}
+  if(CLOUD&&!USER&&!guest){paint(loginView());return}
+  if(!S.profile){paint(`<main>${profileForm(true)}</main>`);return}
   const V={hoy:vHoy,comida:vComida,entreno:vEntreno,gym:vGym,progreso:vProgreso,coach:vCoach};
-  app.innerHTML=`<main>${V[tab]()}</main><nav><div>${tabs.map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}"><span>${i}</span>${t}</button>`).join('')}</div></nav>${modal?`<div class="ov"><div class="md">${modal}</div></div>`:''}`;
+  paint(`<main>${V[tab]()}</main><nav><div>${tabs.map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}">${ic(i,22)}${t}</button>`).join('')}</div></nav>${modal?`<div class="ov"><div class="md">${modal}</div></div>`:''}`);
   window.scrollTo(0,y);
 }
 const open=h=>{modal=h;render()}, close=()=>{modal=null;tmp.photo=null;render()};
@@ -609,7 +661,7 @@ const A={
       const r=jsonFrom(await ai([{role:'user',content:[imgBlock(tmp.photo),{type:'text',text:`Analizá esta comida. Objetivo del usuario: ${P().goal==='lose'?'bajar grasa':P().goal==='gain'?'ganar músculo':'mantener'}. Respondé ÚNICAMENTE con el objeto JSON, sin texto antes ni después y sin markdown. Si la imagen no es comida, igual devolvé el JSON con name "No se ve comida" y score 5. Formato: {"name":"nombre corto en español","kcal":número estimado,"p":proteína g,"c":carbos g,"f":grasas g,"score":1-10 qué tan buena es para su objetivo,"comment":"1 frase"}`}]}],SYS,500));
       $('#m_name').value=r.name||'';$('#m_kcal').value=Math.round(r.kcal||0);$('#m_p').value=Math.round(r.p||0);$('#m_c').value=Math.round(r.c||0);$('#m_f').value=Math.round(r.f||0);$('#m_score').value=clamp(Math.round(r.score||6),1,10);$('#sv').textContent=$('#m_score').value;$('#m_note').value=r.comment||'';
     }catch(e){alert('No pude analizar: '+e.message)}
-    b.disabled=false;b.textContent='✨ Analizar foto con IA';
+    b.disabled=false;b.innerHTML=ic('sparkles')+'Analizar foto con IA';
   },
   addMachine:()=>{tmp.photo=null;open(machineForm())},
   saveMachine:async()=>{const name=val('mc_name').trim();if(!name){alert('Poné el nombre');return}S.machines.push({id:uid(),name,muscle:val('mc_mu'),photo:tmp.photo||null});await save();close()},
@@ -619,7 +671,7 @@ const A={
     const b=$('#aiBtn');b.disabled=true;b.textContent='Reconociendo...';
     try{const r=jsonFrom(await ai([{role:'user',content:[imgBlock(tmp.photo),{type:'text',text:`Identificá esta máquina o equipo de gimnasio. Respondé SOLO JSON: {"name":"nombre en español","muscle":"uno de: ${MUSCLES.join(', ')}"}`}]}],SYS,200));
       $('#mc_name').value=r.name||'';if(MUSCLES.includes(r.muscle))$('#mc_mu').value=r.muscle}catch(e){alert('No pude reconocerla: '+e.message)}
-    b.disabled=false;b.textContent='✨ Reconocer con IA';
+    b.disabled=false;b.innerHTML=ic('sparkles')+'Reconocer con IA';
   },
   genRoutine:async d=>{
     if(!hasAI()){S.routine=buildRoutine();await save();render();return}
@@ -657,7 +709,7 @@ const A={
     S.chat.push({role:'user',content:t});render();
     const b=$('#sendBtn');b.disabled=true;b.textContent='...';
     try{const r=await ai(S.chat.slice(-10).map(c=>({role:c.role,content:c.content})),SYS+'\n\n'+context(),900);S.chat.push({role:'assistant',content:r})}
-    catch(e){S.chat.push({role:'assistant',content:'⚠️ Error: '+e.message})}
+    catch(e){S.chat.push({role:'assistant',content:'Error: '+e.message})}
     await save();render();
   }
 };
