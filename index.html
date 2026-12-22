@@ -71,8 +71,8 @@ const dayName=s=>new Date(s+'T12:00').toLocaleDateString('es',{weekday:'short',d
 /* Completá estos dos valores (son públicos por diseño) cuando tengas tu proyecto Supabase. Ver SETUP-LOGIN.md */
 const CFG={url:'https://ljtlfoniadmhuvoepaxp.supabase.co',key:'sb_publishable_CZJ01WKKvFLewkIsH7MyQg_CCICPFvN',fn:'smart-worker'};
 const CLOUD=!!(CFG.url&&CFG.key&&window.supabase);
-let sb=null,USER=null,guest=false,KEY='state',sync='',pushT=null;
-const syncTxt=()=>CLOUD&&USER?(sync==='error'?' · ⚠️ sin sincronizar':sync==='ok'?' · ☁️ guardado':''):'';
+let sb=null,USER=null,guest=false,KEY='state',sync='',syncErr='',pushT=null;
+const syncTxt=()=>CLOUD&&USER?(sync==='error'?' · ⚠️ '+(syncErr||'sin sincronizar'):sync==='ok'?' · ☁️ guardado':''):'';
 const updateSync=()=>{const e=document.querySelector('#syncI');if(e)e.textContent=syncTxt()};
 
 /* ============ Almacenamiento (IndexedDB, todo local) ============ */
@@ -87,13 +87,13 @@ function queuePush(){if(!CLOUD||!USER)return;clearTimeout(pushT);pushT=setTimeou
 async function push(){
   if(!USER||!S)return;
   const d=JSON.parse(JSON.stringify(S));if(d.profile)delete d.profile.apiKey;
-  try{const{error}=await sb.from('user_data').upsert({user_id:USER.id,data:d,updated_at:new Date(S._ts||Date.now()).toISOString()});if(error)throw error;sync='ok'}catch(e){sync='error'}
+  try{const{error}=await sb.from('user_data').upsert({user_id:USER.id,data:d,updated_at:new Date(S._ts||Date.now()).toISOString()});if(error)throw error;sync='ok'}catch(e){sync='error';syncErr='Error al subir: '+(e.message||e.code||e)}
   updateSync();
 }
 async function loadCloud(){
   KEY='state:'+USER.id;
   const local=await DB.get(KEY);let cloud=null,failed=false;
-  try{const{data,error}=await sb.from('user_data').select('data,updated_at').eq('user_id',USER.id).maybeSingle();if(error)throw error;cloud=data}catch(e){failed=true}
+  try{const{data,error}=await sb.from('user_data').select('data,updated_at').eq('user_id',USER.id).maybeSingle();if(error)throw error;cloud=data}catch(e){failed=true;syncErr='Error al leer: '+(e.message||e.code||e)}
   if(cloud){
     const ct=Date.parse(cloud.updated_at),lt=(local&&local._ts)||0;
     S=Object.assign(blank(),lt>ct?local:cloud.data);if(lt>ct)queuePush();sync='ok';
