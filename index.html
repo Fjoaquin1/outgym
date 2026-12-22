@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Outgym · tu entrenador y nutricionista</title>
+<style>
+:root{--bg:#0b0f14;--card:#131a22;--card2:#1a232e;--line:#243040;--tx:#e8eef4;--mu:#8a97a6;--ac:#3ddc97;--ac2:#22b8cf;--bad:#ff6b6b;--warn:#ffc857}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 100px}
+h1,h2,h3{margin:0}h2{font-size:18px;margin:18px 0 8px}h3{font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.sb{justify-content:space-between}.wrap{flex-wrap:wrap}
+.mu{color:var(--mu);font-size:13px}.big{font-size:28px;font-weight:700}
+button,.btn{background:var(--ac);color:#06241a;border:0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer;text-align:center}
+button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+button.bad{background:#3a1d22;color:var(--bad);border:1px solid #5a2a31}
+button.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d131aee;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:flex;max-width:640px;width:100%}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:9px 2px;font-size:11px;font-weight:600}
+nav button span{display:block;font-size:20px}nav button.on{color:var(--ac)}
+.ov{position:fixed;inset:0;background:#000a;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.md{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:16px 16px 28px;border:1px solid var(--line)}
+@media(min-width:700px){.ov{align-items:center}.md{border-radius:20px}}
+.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;margin:2px}
+.bar{height:10px;background:var(--card2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac));border-radius:9px;transition:width .6s}
+.hero{text-align:center;padding:6px 0}
+.av{width:210px;height:230px}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:100px 190px}
+@keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-5px) scaleY(1.02)}}
+.tired .bob,.sad .bob{animation-duration:4s}.drunk .bob{animation:sway 1.6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.meal{display:flex;gap:10px;align-items:center}.meal img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.score{min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#06241a}
+.photo{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card2);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}
+.set{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px;margin:4px 0;align-items:center}
+.msg{padding:9px 12px;border-radius:14px;margin:6px 0;max-width:88%;white-space:pre-wrap}
+.msg.u{background:var(--ac);color:#06241a;margin-left:auto}.msg.a{background:var(--card2)}
+.mach{position:relative}.mach img{width:100%;height:110px;object-fit:cover;border-radius:10px}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:var(--ac);color:#06241a}
+.tip{border-left:3px solid var(--ac);padding:4px 10px;margin:6px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ Utilidades ============ */
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return ymd(d)};
+const diffDays=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sum=(arr,k)=>arr.reduce((s,x)=>s+(+x[k]||0),0);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const weekStart=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
+const dayName=s=>new Date(s+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
+
+/* ============ Almacenamiento (IndexedDB, todo local) ============ */
+const DB={
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('outgym',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async get(k){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return JSON.parse(localStorage.getItem(k)||'null')||undefined}},
+  async set(k,v){try{const db=await this.open();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){localStorage.setItem(k,JSON.stringify(v))}}
+};
+let S, tab='hoy', modal=null, tmp={};
+const save=()=>DB.set('state',S);
+const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[]});
+
+/* ============ Cálculos ============ */
+const P=()=>S.profile;
+const lastWeight=()=>S.weights.length?S.weights[S.weights.length-1].kg:+P().weight;
+function targets(){
+  const p=P(),kg=lastWeight();
+  const bmr=10*kg+6.25*p.height-5*p.age+(p.sex==='m'?5:-161);
+  const tdee=bmr*p.act, adj={lose:-450,gain:300,maintain:0}[p.goal];
+  return{tdee:Math.round(tdee),kcal:Math.round(tdee+adj),prot:Math.round(kg*1.8),bmi:kg/Math.pow(p.height/100,2)};
+}
+const workDates=()=>[...new Set(S.workouts.filter(w=>w.went).map(w=>w.d))].sort();
+const lastWorkout=()=>{const d=workDates();return d.length?d[d.length-1]:null};
+function streak(){
+  const ds=workDates().reverse();
+  if(!ds.length||diffDays(today(),ds[0])>2)return 0;
+  let n=1;for(let i=1;i<ds.length;i++){if(diffDays(ds[i-1],ds[i])<=2)n++;else break}
+  return n;
+}
+const drinksOn=d=>sum(S.drinks.filter(x=>x.d===d),'n');
+const drinksWeek=()=>{const t=today();return sum(S.drinks.filter(x=>diffDays(t,x.d)<7&&diffDays(t,x.d)>=0),'n')};
+function xp(){return S.workouts.filter(w=>w.went).length*10+S.meals.filter(m=>m.score>=7).length*2}
+const level=()=>Math.floor(Math.sqrt(xp()/6))+1;
+function mood(){
+  const t=today(),y=addDays(t,-1);let p=50,why=[];
+  const last=lastWorkout(),since=last?diffDays(t,last):99,st=streak();
+  if(S.workouts.some(w=>w.went&&w.d===t)){p+=20;why.push('entrenaste hoy 💪')}
+  else if(since>2){p-=Math.min(30,(since-2)*8);why.push(since>=99?'todavía no entrenaste':`llevas ${since} días sin gym`)}
+  p+=Math.min(st*2,20);
+  const ms=S.meals.filter(m=>m.d===t||m.d===y);let avg=null;
+  if(ms.length){avg=ms.reduce((s,m)=>s+m.score,0)/ms.length;p+=(avg-5.5)*6;why.push(avg>=7?'comiste bien 🥗':avg<=4?'comida pesada 🍔':'comida normal')}
+  const dt=drinksOn(t),dy=drinksOn(y);p-=dt*8+dy*4;if(dt||dy)why.push('alcohol 🍺');
+  p=Math.round(clamp(p,0,100));
+  let m=p>=80?'epic':p>=62?'happy':p>=45?'ok':p>=28?'tired':'sad';
+  if(dt>=3)m='drunk';else if(ms.length>=2&&avg<=3.5)m='sick';
+  return{m,p,why};
+}
+const MOODTXT={epic:'¡A tope! Estoy imparable 🔥',happy:'Me siento genial, sigamos así',ok:'Ando normal... me podés mimar más',tired:'Estoy cansado... necesito movimiento y buena comida',sad:'Te extraño en el gym... 🥺',drunk:'Todo me da vueltas... 🍺',sick:'Uf, esa comida me cayó pesada 🤢'};
+
+/* ============ Avatar ============ */
+function avatar(m,lvl,st){
+  const col={epic:'#2ee59d',happy:'#5be37f',ok:'#b5d95c',tired:'#d4be72',sad:'#86a2d6',drunk:'#f08fc9',sick:'#9bbf63'}[m];
+  const arm=7+Math.min(lvl,12)*1.5, up=m==='epic'||m==='happy', ay=up?100:138, dk='#10241a';
+  const E={
+   epic:`<path d="M66 108q11-16 22 0M112 108q11-16 22 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+   happy:`<circle cx="78" cy="106" r="8" fill="${dk}"/><circle cx="122" cy="106" r="8" fill="${dk}"/><circle cx="80" cy="103" r="2.5" fill="#fff"/><circle cx="124" cy="103" r="2.5" fill="#fff"/>`,
+   ok:`<circle cx="78" cy="106" r="7" fill="${dk}"/><circle cx="122" cy="106" r="7" fill="${dk}"/>`,
+   tired:`<path d="M66 106q12 9 24 0M110 106q12 9 24 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M68 118q10 4 20 0M112 118q10 4 20 0" stroke="#0004" stroke-width="3" fill="none"/>`,
+   sad:`<circle cx="78" cy="108" r="7" fill="${dk}"/><circle cx="122" cy="108" r="7" fill="${dk}"/><path d="M64 94l24 7M136 94l-24 7" stroke="${dk}" stroke-width="4" stroke-linecap="round"/><path d="M82 120q-4 10 0 14q4-4 0-14" fill="#5ab3ff"/>`,
+   drunk:`<text x="64" y="116" font-size="30" font-weight="900" fill="${dk}">@</text><text x="108" y="116" font-size="30" font-weight="900" fill="${dk}">@</text><circle cx="62" cy="126" r="8" fill="#ff6fae" opacity=".6"/><circle cx="138" cy="126" r="8" fill="#ff6fae" opacity=".6"/>`,
+   sick:`<path d="M68 98l20 16M88 98l-20 16M112 98l20 16M132 98l-20 16" stroke="${dk}" stroke-width="4" stroke-linecap="round"/><path d="M150 84q-5 10 0 14q5-4 0-14" fill="#9fd7ff"/>`
+  }[m];
+  const M={
+   epic:`<path d="M78 130q22 30 44 0z" fill="${dk}"/><path d="M90 143q10 8 20 0" fill="#ff7a8a"/>`,
+   happy:`<path d="M80 132q20 20 40 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+   ok:`<path d="M86 138h28" stroke="${dk}" stroke-width="5" stroke-linecap="round"/>`,
+   tired:`<path d="M88 140q12-7 24 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+   sad:`<path d="M84 144q16-16 32 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+   drunk:`<path d="M80 138q7 9 14 0t14 0t14 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M96 144q4 14 10 0" fill="#ff7a8a"/>`,
+   sick:`<path d="M82 142q6-9 12 0t12 0t12 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+  }[m];
+  const acc={epic:'✨',tired:'💤',drunk:'🍺',sick:'🤒',sad:'☁️',happy:'',ok:''}[m];
+  return `<svg class="av ${m}" viewBox="0 0 200 230" aria-label="avatar ${m}">
+   <ellipse cx="100" cy="218" rx="58" ry="8" fill="#0006"/>
+   <g class="bob">
+    <path d="M56 104L${34} ${ay}" stroke="${col}" stroke-width="${arm*1.7}" stroke-linecap="round"/><path d="M144 104L166 ${ay}" stroke="${col}" stroke-width="${arm*1.7}" stroke-linecap="round"/>
+    <rect x="70" y="180" width="23" height="32" rx="11" fill="${col}"/><rect x="107" y="180" width="23" height="32" rx="11" fill="${col}"/>
+    <rect x="48" y="62" width="104" height="126" rx="50" fill="${col}"/>
+    <ellipse cx="100" cy="168" rx="34" ry="16" fill="#fff" opacity=".13"/>
+    ${st>=7?'<rect x="49" y="74" width="102" height="11" rx="5" fill="#ef4444"/><path d="M148 79l14 -6M148 82l14 6" stroke="#ef4444" stroke-width="4"/>':''}
+    ${E}${M}
+    ${up?`<text x="14" y="${ay-12}" font-size="26">🏋️</text>`:''}
+    ${acc?`<text x="150" y="60" font-size="26">${acc}</text>`:''}
+    ${st>=3?'<text x="30" y="60" font-size="24">🔥</text>':''}
+   </g></svg>`;
+}
+
+/* ============ IA opcional (tu propia API key, se guarda sólo en tu navegador) ============ */
+const hasAI=()=>!!(P()&&P().apiKey);
+async function ai(messages,system,max=1200){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':P().apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:max,system,messages})});
+  if(!r.ok)throw new Error((await r.text()).slice(0,240));
+  const j=await r.json();return j.content.map(c=>c.text||'').join('');
+}
+const imgBlock=u=>{const[h,b]=u.split(',');return{type:'image',source:{type:'base64',media_type:h.match(/:(.*?);/)[1],data:b}}};
+const jsonFrom=t=>JSON.parse(t.match(/\{[\s\S]*\}/)[0]);
+function context(){
+  const p=P(),t=targets(),m=mood();
+  const meals=S.meals.slice(-8).map(x=>`${x.d} ${x.name} (${x.kcal}kcal, score ${x.score}${x.feel?', '+x.feel:''})`).join('; ');
+  const ws=S.workouts.filter(w=>w.went).slice(-6).map(w=>`${w.d} ${w.name||''}`).join('; ');
+  return `Usuario: ${p.name}, ${p.sex==='m'?'hombre':'mujer'}, ${p.age} años, ${p.height}cm, ${lastWeight()}kg, objetivo ${p.goal}, ${p.days} días/semana. Notas: ${p.notes||'-'}. Meta: ${t.kcal} kcal y ${t.prot}g proteína/día. Racha: ${streak()}. Ánimo avatar: ${m.m}. Alcohol última semana: ${drinksWeek()} tragos. Máquinas del gym: ${S.machines.map(x=>x.name).join(', ')||'sin cargar'}. Últimas comidas: ${meals||'-'}. Últimos entrenos: ${ws||'-'}.`;
+}
+const SYS='Sos el entrenador personal y nutricionista del usuario dentro de su app Outgym. Hablás en español rioplatense, cercano, motivador y concreto. Das consejos prácticos y seguros; ante dolor o condiciones médicas recomendás consultar a un profesional.';
+
+/* ============ Rutina offline ============ */
+const MUSCLES=['pecho','espalda','piernas','hombros','brazos','core','cardio'];
+const FALLBACK={pecho:['Flexiones','Press de pecho con mancuernas'],espalda:['Remo con mancuerna','Dominadas asistidas'],piernas:['Sentadillas','Zancadas'],hombros:['Press militar con mancuernas','Elevaciones laterales'],brazos:['Curl de bíceps','Fondos en banco'],core:['Plancha','Crunch abdominal'],cardio:['Caminata inclinada 15 min']};
+function buildRoutine(){
+  const d=clamp(+P().days||3,2,6), g=P().goal;
+  const sr=g==='gain'?[4,'8-10']:g==='lose'?[3,'12-15']:[3,'10-12'];
+  const pick=(mu,k,n)=>{const own=S.machines.filter(m=>m.muscle===mu).map(m=>m.name);const pool=own.concat(FALLBACK[mu]);const out=[];for(let i=0;i<n;i++)out.push(pool[(k+i)%pool.length]);return [...new Set(out)]};
+  const day=(name,spec,k)=>({name,exercises:spec.flatMap(([mu,n])=>pick(mu,k,n)).map(x=>({name:x,sets:x==='Plancha'||/cardio|Caminata/.test(x)?2:sr[0],reps:/Plancha/.test(x)?'40s':/Caminata/.test(x)?'15 min':sr[1]}))});
+  const full=[['pecho',1],['espalda',1],['piernas',2],['hombros',1],['core',1]];
+  const up=[['pecho',2],['espalda',2],['hombros',1],['brazos',2]], lo=[['piernas',3],['core',2],['cardio',1]];
+  const push=[['pecho',2],['hombros',2],['brazos',1]], pull=[['espalda',3],['brazos',2],['core',1]], leg=[['piernas',4],['core',1],['cardio',1]];
+  if(d<=3)return Array.from({length:d},(_,i)=>day('Cuerpo completo '+'ABC'[i],full,i));
+  if(d===4)return[day('Tren superior A',up,0),day('Tren inferior A',lo,0),day('Tren superior B',up,1),day('Tren inferior B',lo,1)];
+  const base=[day('Empuje',push,0),day('Tirón',pull,0),day('Piernas',leg,0),day('Empuje B',push,1),day('Tirón B',pull,1),day('Piernas B',leg,1)];
+  return base.slice(0,d);
+}
+function nextRoutineDay(){if(!S.routine.length)return null;const n=S.workouts.filter(w=>w.went&&w.exercises&&w.exercises.length).length;return S.routine[n%S.routine.length]}
+function lastSets(name){
+  for(let i=S.workouts.length-1;i>=0;i--){const e=(S.workouts[i].exercises||[]).find(x=>x.name.toLowerCase()===name.toLowerCase());if(e&&e.sets.length)return e.sets}
+  return null;
+}
+
+/* ============ Comidas: ranking e insights ============ */
+function foodRank(){
+  const g={};
+  S.meals.forEach(m=>{const k=m.name.trim().toLowerCase();if(!k)return;const o=g[k]??={name:m.name.trim(),n:0,s:0,good:0,bad:0};o.n++;o.s+=m.score;if(m.feel==='good')o.good++;if(m.feel==='bad')o.bad++});
+  return Object.values(g).map(o=>({...o,avg:o.s/o.n+(o.good-o.bad*2)/o.n}));
+}
+function insights(){
+  const out=[],t=today();
+  const byDay={};S.meals.forEach(m=>(byDay[m.d]??=[]).push(m.score));
+  const wd=new Set(workDates());
+  const a=[],b=[];Object.entries(byDay).forEach(([d,v])=>{const avg=v.reduce((s,x)=>s+x,0)/v.length;(wd.has(d)?a:b).push(avg)});
+  if(a.length>=3&&b.length>=3){const x=a.reduce((s,v)=>s+v,0)/a.length,y=b.reduce((s,v)=>s+v,0)/b.length;out.push(`Los días que entrenás comés ${x>y?'mejor':'peor'}: score ${x.toFixed(1)} vs ${y.toFixed(1)} en días sin gym.`)}
+  const heavy=[...new Set(S.drinks.filter(d=>d.n>=2).map(d=>d.d))];
+  if(heavy.length>=2){const nxt=heavy.map(d=>wd.has(addDays(d,1))).filter(Boolean).length;out.push(`Después de tomar 2+ tragos, entrenaste al día siguiente ${nxt} de ${heavy.length} veces.`)}
+  const bad=foodRank().filter(f=>f.bad>=1).sort((x,y)=>y.bad-x.bad).slice(0,3);
+  if(bad.length)out.push('Te cayó mal: '+bad.map(f=>`${f.name} (${f.bad}×)`).join(', ')+'. Probá reducirlos 2 semanas y mirá cómo te sentís.');
+  const good=foodRank().filter(f=>f.good>=1).sort((x,y)=>y.good-x.good).slice(0,3);
+  if(good.length)out.push('Te hace bien: '+good.map(f=>f.name).join(', ')+'. Repetilos.');
+  const w=S.weights.filter(x=>diffDays(t,x.d)<=30);
+  if(w.length>=2){const dlt=w[w.length-1].kg-w[0].kg;out.push(`En los últimos 30 días tu peso cambió ${dlt>0?'+':''}${dlt.toFixed(1)} kg.`)}
+  if(!out.length)out.push('Registrá comidas (con cómo te cayeron), gym y alcohol unos días y acá aparecen tus patrones.');
+  return out;
+}
+function advice(){
+  const out=[],t=today(),tg=targets(),ms=S.meals.filter(m=>m.d===t),since=lastWorkout()?diffDays(t,lastWorkout()):99;
+  const went=S.workouts.some(w=>w.went&&w.d===t),nd=nextRoutineDay();
+  if(!went){if(since>=3)out.push(`Llevás ${since>=99?'un tiempo':since+' días'} sin entrenar. Hoy andá aunque sea 30 min: el avatar te lo va a agradecer.`);else if(nd)out.push(`Hoy te toca: ${nd.name}.`);else out.push('Armá tu rutina en la pestaña Entreno según las máquinas de tu gym.')}
+  else out.push('¡Entrenaste hoy! Priorizá proteína y dormir 7-8 h para recuperar.');
+  const pr=sum(ms,'p'),kc=sum(ms,'kcal');
+  if(ms.length&&pr<tg.prot*0.6&&new Date().getHours()>=16)out.push(`Proteína baja hoy (${Math.round(pr)}g de ${tg.prot}g). Sumá huevos, pollo, atún, yogur griego o legumbres.`);
+  if(kc>tg.kcal*1.1)out.push(`Ya pasaste tu meta de calorías (${Math.round(kc)}/${tg.kcal}). Cena liviana y mucha agua.`);
+  if(!ms.length)out.push('Todavía no cargaste comidas hoy. Sacale foto a tu próximo plato 📸');
+  if(drinksWeek()>=6)out.push(`Llevás ${drinksWeek()} tragos esta semana: el alcohol frena la recuperación muscular y suma calorías vacías. Probá bajar a ≤3.`);
+  if(streak()>=7)out.push(`🔥 Racha de ${streak()} entrenos. ¡Nivel disciplina!`);
+  return out;
+}
+
+/* ============ Vistas ============ */
+const tabs=[['hoy','🏠','Hoy'],['comida','🍽️','Comida'],['entreno','🏋️','Entreno'],['gym','📷','Mi gym'],['progreso','📈','Progreso'],['coach','🧠','Coach']];
+const scoreCol=s=>s>=8?'#3ddc97':s>=6?'#b5d95c':s>=4?'#ffc857':'#ff6b6b';
+
+function vHoy(){
+  const t=today(),{m,p,why}=mood(),tg=targets(),st=streak(),lv=level(),ms=S.meals.filter(x=>x.d===t);
+  const kc=Math.round(sum(ms,'kcal')),pr=Math.round(sum(ms,'p')),went=S.workouts.find(w=>w.d===t&&w.went),skipped=S.workouts.find(w=>w.d===t&&!w.went),nd=nextRoutineDay();
+  const nextXp=Math.pow(lv,2)*6,prevXp=Math.pow(lv-1,2)*6,pct=clamp((xp()-prevXp)/(nextXp-prevXp)*100,0,100);
+  return `<div class="row sb"><div><h1>Hola, ${esc(P().name)} 👋</h1><div class="mu">${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</div></div><button class="sec sm" style="flex:none" data-act="profile">⚙️</button></div>
+  <div class="card hero">${avatar(m,lv,st)}<h3>${esc(P().avName||'Rocky')} · Nivel ${lv}</h3>
+   <div style="margin:4px 0 10px">${MOODTXT[m]}</div>
+   <div class="mu">Energía ${p}/100 ${why.length?'· '+why.join(' · '):''}</div>
+   <div class="bar" style="margin:8px 0"><i style="width:${p}%"></i></div>
+   <div class="mu">XP al próximo nivel</div><div class="bar"><i style="width:${pct}%;background:var(--warn)"></i></div></div>
+  <div class="grid3"><div class="stat"><b>🔥 ${st}</b><span class="mu">racha</span></div><div class="stat"><b>${kc}</b><span class="mu">/${tg.kcal} kcal</span></div><div class="stat"><b>${pr}g</b><span class="mu">/${tg.prot}g prot</span></div></div>
+  <div class="card"><h3>¿Fuiste al gym hoy?</h3>
+   ${went?`<p>✅ Registrado${went.name?': <b>'+esc(went.name)+'</b>':''}</p><button class="sec" data-act="startSession">Cargar detalle del entreno</button>`
+     :`<div class="row" style="margin-top:8px"><button data-act="checkin" data-v="1">✅ Fui</button><button class="sec" data-act="startSession">📝 Fui y cargo series</button><button class="bad" data-act="checkin" data-v="0">${skipped?'Hoy no fui ✓':'❌ No fui'}</button></div>`}
+   ${nd&&!went?`<p class="mu">Rutina sugerida hoy: <b>${esc(nd.name)}</b></p>`:''}</div>
+  <div class="row"><button class="sec" data-act="addMeal">🍽️ Comida</button><button class="sec" data-act="addDrink">🍺 Bebida (${drinksOn(t)} hoy)</button></div>
+  <h2>Tu coach dice</h2>${advice().map(a=>`<div class="tip">${esc(a)}</div>`).join('')}`;
+}
+
+function vComida(){
+  const t=today(),ms=S.meals.filter(x=>x.d===t).reverse(),tg=targets();
+  const rk=foodRank(),best=[...rk].sort((a,b)=>b.avg-a.avg).filter(f=>f.avg>=6).slice(0,5),worst=[...rk].sort((a,b)=>a.avg-b.avg).filter(f=>f.avg<5.5).slice(0,5);
+  const row=m=>`<div class="card meal">${m.photo?`<img src="${m.photo}">`:'<div style="width:56px;height:56px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:26px">🍽️</div>'}
+   <div style="flex:1"><b>${esc(m.name)}</b> ${m.feel==='good'?'😊':m.feel==='bad'?'🤢':''}<div class="mu">${m.t||''} · ${Math.round(m.kcal||0)} kcal · P${Math.round(m.p||0)} C${Math.round(m.c||0)} G${Math.round(m.f||0)}</div>${m.note?`<div class="mu">${esc(m.note)}</div>`:''}</div>
+   <div class="score" style="background:${scoreCol(m.score)}">${m.score}</div><button class="sec sm" style="flex:none" data-act="delMeal" data-id="${m.id}">✕</button></div>`;
+  const rrow=(f,i)=>`<div class="row sb" style="padding:4px 0"><span>${i+1}. ${esc(f.name)}</span><span class="mu" style="flex:none">${f.n}× · ${f.good?'😊'+f.good:''} ${f.bad?'🤢'+f.bad:''}</span></div>`;
+  return `<h1>Comida</h1><div class="mu">Meta: ${tg.kcal} kcal · ${tg.prot} g proteína</div>
+  <button style="width:100%;margin:10px 0" data-act="addMeal">📸 Agregar comida</button>
+  <h2>Hoy</h2>${ms.length?ms.map(row).join(''):'<div class="card mu">Sin comidas hoy. Sacale foto a tu plato.</div>'}
+  <h2>🏆 Ranking de lo que comés</h2>
+  <div class="card"><h3 style="color:var(--ac)">Lo mejor</h3>${best.length?best.map(rrow).join(''):'<div class="mu">Cargá más comidas para armar el ranking.</div>'}</div>
+  <div class="card"><h3 style="color:var(--bad)">Lo peor</h3>${worst.length?worst.map(rrow).join(''):'<div class="mu">Nada por ahora 👌</div>'}</div>
+  <h2>Qué te hace bien / mal</h2><div class="card">${insights().map(i=>`<div class="tip">${esc(i)}</div>`).join('')}</div>
+  <h2>Historial</h2>${S.meals.filter(m=>m.d!==t).slice(-15).reverse().map(m=>`<div class="mu" style="margin-top:6px">${dayName(m.d)}</div>`+row(m)).join('')||'<div class="mu">—</div>'}`;
+}
+
+function vEntreno(){
+  const wk=S.workouts.filter(w=>w.went).slice(-8).reverse();
+  return `<h1>Entreno</h1>
+  <div class="card"><div class="row sb"><h3>Tu rutina</h3><button class="sm sec" style="flex:none" data-act="genRoutine">${S.routine.length?'Regenerar':'Generar'}</button></div>
+   ${hasAI()?'<div class="mu">Con IA activada: se arma con tus máquinas y tu perfil.</div>':'<div class="mu">Se arma según las máquinas de tu gym, tu objetivo y días por semana.</div>'}
+   ${S.routine.length?S.routine.map((d,i)=>`<div class="card" style="background:var(--card2)"><div class="row sb"><b>Día ${i+1} · ${esc(d.name)}</b><button class="sm" style="flex:none" data-act="startSession" data-i="${i}">Empezar</button></div>
+     ${d.exercises.map(e=>`<div class="mu">• ${esc(e.name)} — ${e.sets}×${e.reps}</div>`).join('')}</div>`).join(''):'<p class="mu">Primero cargá las máquinas de tu gym (pestaña "Mi gym") y generá tu rutina.</p>'}</div>
+  <div class="row"><button class="sec" data-act="startSession" data-i="free">➕ Entreno libre</button></div>
+  <h2>Historial</h2>${wk.map(w=>`<div class="card"><div class="row sb"><b>${dayName(w.d)}${w.name?' · '+esc(w.name):''}</b><button class="sec sm" style="flex:none" data-act="delWork" data-id="${w.id}">✕</button></div>
+   ${(w.exercises||[]).map(e=>`<div class="mu">${esc(e.name)}: ${e.sets.map(s=>`${s.kg||0}kg×${s.reps}`).join(', ')}</div>`).join('')||'<div class="mu">Sin detalle</div>'}</div>`).join('')||'<div class="mu">Aún no hay entrenos.</div>'}`;
+}
+
+function vGym(){
+  return `<h1>Mi gym</h1><div class="mu">Sacale foto a cada máquina. Con eso armo tu rutina. ${hasAI()?'La IA reconoce la máquina por vos.':'(Ponele nombre y músculo; con API key la reconoce sola.)'}</div>
+  <button style="width:100%;margin:10px 0" data-act="addMachine">📷 Agregar máquina</button>
+  <div class="grid2">${S.machines.map(m=>`<div class="card mach">${m.photo?`<img src="${m.photo}">`:''}<b>${esc(m.name)}</b><div class="mu">${esc(m.muscle)}</div><button class="sec sm" data-act="delMachine" data-id="${m.id}" style="margin-top:6px;width:100%">Quitar</button></div>`).join('')}</div>
+  ${S.machines.length?'':'<div class="card mu">Todavía no cargaste máquinas.</div>'}`;
+}
+
+function lineChart(pts,unit){
+  if(pts.length<2)return '<div class="mu">Cargá al menos 2 pesajes para ver la curva.</div>';
+  const W=320,H=130,xs=pts.map((_,i)=>10+i*(W-20)/(pts.length-1)),vs=pts.map(p=>p.kg),mn=Math.min(...vs)-1,mx=Math.max(...vs)+1;
+  const ys=vs.map(v=>H-18-(v-mn)/(mx-mn)*(H-36));
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%"><polyline fill="none" stroke="var(--ac)" stroke-width="3" points="${xs.map((x,i)=>x+','+ys[i]).join(' ')}"/>${xs.map((x,i)=>`<circle cx="${x}" cy="${ys[i]}" r="3.5" fill="var(--ac)"/>`).join('')}
+   <text x="10" y="12" fill="#8a97a6" font-size="11">${mx.toFixed(1)}${unit}</text><text x="10" y="${H-3}" fill="#8a97a6" font-size="11">${mn.toFixed(1)}${unit}</text></svg>`;
+}
+function weeklyBars(getVal,color){
+  const t=today(),ws=[];for(let i=7;i>=0;i--)ws.push(weekStart(addDays(t,-7*i)));
+  const vals=ws.map(w=>getVal(w)),mx=Math.max(1,...vals);
+  return `<svg viewBox="0 0 320 100" style="width:100%">${vals.map((v,i)=>{const h=v/mx*62;return `<rect x="${12+i*38}" y="${78-h}" width="26" height="${h}" rx="5" fill="${color}"/><text x="${25+i*38}" y="${72-h}" text-anchor="middle" fill="#e8eef4" font-size="11">${v||''}</text><text x="${25+i*38}" y="94" text-anchor="middle" fill="#8a97a6" font-size="9">${ws[i].slice(5)}</text>`}).join('')}</svg>`;
+}
+function vProgreso(){
+  const tg=targets(),w=S.weights.slice(-20),inWeek=(d,w0)=>weekStart(d)===w0;
+  const bmiTxt=tg.bmi<18.5?'bajo peso':tg.bmi<25?'normal':tg.bmi<30?'sobrepeso':'obesidad';
+  return `<h1>Progreso</h1>
+  <div class="grid3"><div class="stat"><b>${lastWeight()} kg</b><span class="mu">peso</span></div><div class="stat"><b>${tg.bmi.toFixed(1)}</b><span class="mu">IMC · ${bmiTxt}</span></div><div class="stat"><b>${tg.tdee}</b><span class="mu">kcal mantenim.</span></div></div>
+  <div class="card"><h3>Peso</h3>${lineChart(w,' kg')}<div class="row" style="margin-top:8px"><input id="newW" type="number" step="0.1" placeholder="Peso hoy (kg)"><button data-act="addWeight" style="flex:none">Guardar</button></div></div>
+  <div class="card"><h3>Entrenos por semana</h3>${weeklyBars(w0=>workDates().filter(d=>inWeek(d,w0)).length,'var(--ac)')}</div>
+  <div class="card"><h3>Tragos por semana 🍺</h3>${weeklyBars(w0=>sum(S.drinks.filter(d=>inWeek(d.d,w0)),'n'),'#f08fc9')}
+   <div class="mu">Esta semana: ${drinksWeek()} tragos${drinksWeek()>7?' ⚠️ por encima de lo recomendado':''}</div></div>
+  <div class="card"><h3>Patrones</h3>${insights().map(i=>`<div class="tip">${esc(i)}</div>`).join('')}</div>`;
+}
+
+function vCoach(){
+  return `<h1>Coach 🧠</h1>
+  <div class="card"><h3>Consejos de hoy</h3>${advice().map(a=>`<div class="tip">${esc(a)}</div>`).join('')}</div>
+  ${hasAI()?`<div class="card"><h3>Chatear con tu coach / nutricionista</h3><div id="chat">${S.chat.slice(-12).map(c=>`<div class="msg ${c.role==='user'?'u':'a'}">${esc(c.content)}</div>`).join('')||'<div class="mu">Preguntame lo que quieras: qué cenar, cómo progresar en press, cómo reemplazar una máquina...</div>'}</div>
+   <div class="row" style="margin-top:8px"><textarea id="chatIn" rows="2" placeholder="Escribí tu pregunta...">${esc(tmp.draft||'')}</textarea><button data-act="send" style="flex:none" id="sendBtn">Enviar</button></div></div>`
+  :`<div class="card"><h3>Activá el chat con IA (opcional)</h3><p class="mu">La app ya funciona completa sin IA. Si querés que el coach analice fotos de comida y máquinas, y charle con vos, pegá tu API key de Anthropic en ⚙️ Perfil. La key queda sólo en tu navegador.</p><button class="sec" data-act="profile">Abrir perfil</button></div>`}`;
+}
+
+/* ============ Modales ============ */
+const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
+function profileForm(first){
+  const p=S.profile||{name:'',avName:'Rocky',sex:'m',age:30,height:175,weight:75,goal:'lose',act:1.375,days:4,notes:'',apiKey:''};
+  return `<h2 style="margin-top:0">${first?'Bienvenido a Outgym 💪':'Tu perfil'}</h2>
+  <label>Tu nombre</label><input id="p_name" value="${esc(p.name)}"><label>Nombre de tu avatar</label><input id="p_av" value="${esc(p.avName||'Rocky')}">
+  <div class="grid2"><div><label>Sexo</label><select id="p_sex">${opt('m','Hombre',p.sex)}${opt('f','Mujer',p.sex)}</select></div><div><label>Edad</label><input id="p_age" type="number" value="${p.age}"></div>
+  <div><label>Estatura (cm)</label><input id="p_h" type="number" value="${p.height}"></div><div><label>Peso (kg)</label><input id="p_w" type="number" step="0.1" value="${first?p.weight:lastWeight()}"></div></div>
+  <label>Objetivo</label><select id="p_goal">${opt('lose','Bajar grasa',p.goal)}${opt('gain','Ganar músculo',p.goal)}${opt('maintain','Mantener / recomposición',p.goal)}</select>
+  <label>Actividad fuera del gym</label><select id="p_act">${opt(1.2,'Sedentario (oficina)',p.act)}${opt(1.375,'Ligera',p.act)}${opt(1.55,'Moderada',p.act)}${opt(1.725,'Muy activo / trabajo físico',p.act)}</select>
+  <label>Días de gym por semana</label><select id="p_days">${[2,3,4,5,6].map(n=>opt(n,n,p.days)).join('')}</select>
+  <label>Lesiones, límites o cosas que hacés (running, fútbol...)</label><textarea id="p_notes" rows="2">${esc(p.notes)}</textarea>
+  <label>API key de Anthropic (opcional: análisis de fotos + chat)</label><input id="p_key" type="password" placeholder="sk-ant-..." value="${esc(p.apiKey||'')}">
+  <div class="mu">Se guarda sólo en este navegador. Si la usás, tus fotos/consultas se envían a Anthropic.</div>
+  <div class="row" style="margin-top:14px"><button data-act="saveProfile" data-first="${first?1:0}">Guardar</button>${first?'':'<button class="sec" data-act="close">Cerrar</button>'}</div>
+  ${first?'':`<h3 style="margin-top:18px">Copia de seguridad</h3><div class="row"><button class="sec" data-act="export">⬇️ Exportar datos</button><label class="btn sec" style="margin:0;color:var(--tx)">⬆️ Importar<input type="file" accept=".json" id="imp" class="hide"></label></div>`}`;
+}
+function mealForm(){
+  return `<h2 style="margin-top:0">Agregar comida</h2>
+  <label class="btn sec" style="display:block;color:var(--tx)">📸 Sacar / elegir foto<input type="file" accept="image/*" id="mealPhoto" class="hide"></label><img id="mealPrev" class="photo hide">
+  ${hasAI()?'<button class="sec" style="width:100%;margin-top:8px" data-act="aiMeal" id="aiBtn">✨ Analizar foto con IA</button>':''}
+  <label>¿Qué comiste?</label><input id="m_name" placeholder="Ej: milanesa con puré">
+  <div class="grid2"><div><label>Calorías</label><input id="m_kcal" type="number"></div><div><label>Proteína (g)</label><input id="m_p" type="number"></div><div><label>Carbos (g)</label><input id="m_c" type="number"></div><div><label>Grasas (g)</label><input id="m_f" type="number"></div></div>
+  <label>Puntaje saludable: <b id="sv">6</b>/10</label><input id="m_score" type="range" min="1" max="10" value="6" oninput="sv.textContent=this.value">
+  <label>¿Cómo te cayó?</label><div class="seg" id="feel"><button class="sec" data-act="feel" data-v="good">😊 Bien</button><button class="sec on" data-act="feel" data-v="">😐 Normal</button><button class="sec" data-act="feel" data-v="bad">🤢 Mal</button></div>
+  <label>Nota</label><input id="m_note" placeholder="hinchazón, energía, sueño...">
+  <div class="row" style="margin-top:14px"><button data-act="saveMeal">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
+}
+function machineForm(){
+  return `<h2 style="margin-top:0">Agregar máquina</h2>
+  <label class="btn sec" style="display:block;color:var(--tx)">📷 Foto de la máquina<input type="file" accept="image/*" id="machPhoto" class="hide"></label><img id="machPrev" class="photo hide">
+  ${hasAI()?'<button class="sec" style="width:100%;margin-top:8px" data-act="aiMachine" id="aiBtn">✨ Reconocer con IA</button>':''}
+  <label>Nombre</label><input id="mc_name" placeholder="Ej: Prensa de piernas">
+  <label>Músculo principal</label><select id="mc_mu">${MUSCLES.map(m=>opt(m,m,'')).join('')}</select>
+  <div class="row" style="margin-top:14px"><button data-act="saveMachine">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
+}
+function drinkForm(){
+  return `<h2 style="margin-top:0">Registrar alcohol 🍺</h2><label>Tipo</label><select id="d_type">${['Cerveza','Vino','Trago / cóctel','Fernet','Shot','Otro'].map(x=>opt(x,x,'')).join('')}</select>
+  <label>Cantidad (vasos / copas)</label><input id="d_n" type="number" value="1" min="1"><div class="row" style="margin-top:14px"><button data-act="saveDrink">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>
+  <h3 style="margin-top:16px">Hoy</h3>${S.drinks.filter(x=>x.d===today()).map(x=>`<div class="row sb"><span>${esc(x.type)} × ${x.n}</span><button class="sec sm" style="flex:none" data-act="delDrink" data-id="${x.id}">✕</button></div>`).join('')||'<div class="mu">Nada registrado. ¡Bien!</div>'}`;
+}
+function sessionForm(){
+  const s=tmp.session;
+  return `<h2 style="margin-top:0">${esc(s.name||'Entreno libre')}</h2>
+  ${s.exercises.map((e,i)=>{const ls=lastSets(e.name);return `<div class="card" style="background:var(--card2)"><div class="row sb"><b>${esc(e.name)}</b><button class="sec sm" style="flex:none" data-act="rmEx" data-i="${i}">✕</button></div>
+   ${ls?`<div class="mu">Última vez: ${ls.map(x=>`${x.kg||0}×${x.reps}`).join(', ')}</div>`:''}
+   ${e.sets.map((st,j)=>`<div class="set"><span class="mu">${j+1}</span><input type="number" step="0.5" placeholder="kg" value="${st.kg}" data-s="kg" data-i="${i}" data-j="${j}"><input type="number" placeholder="reps" value="${st.reps}" data-s="reps" data-i="${i}" data-j="${j}"></div>`).join('')}
+   <button class="sec sm" data-act="addSet" data-i="${i}">+ serie</button></div>`}).join('')}
+  <button class="sec" style="width:100%" data-act="addEx">+ Agregar ejercicio</button>
+  <div class="row" style="margin-top:14px"><button data-act="saveSession">✅ Terminar entreno</button><button class="sec" data-act="close">Cancelar</button></div>`;
+}
+
+/* ============ Render ============ */
+function render(){
+  const y=window.scrollY;
+  if(!S.profile){app.innerHTML=`<main>${profileForm(true)}</main>`;return}
+  const V={hoy:vHoy,comida:vComida,entreno:vEntreno,gym:vGym,progreso:vProgreso,coach:vCoach};
+  app.innerHTML=`<main>${V[tab]()}</main><nav><div>${tabs.map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}"><span>${i}</span>${t}</button>`).join('')}</div></nav>${modal?`<div class="ov"><div class="md">${modal}</div></div>`:''}`;
+  window.scrollTo(0,y);
+}
+const open=h=>{modal=h;render()}, close=()=>{modal=null;tmp.photo=null;render()};
+const val=id=>$('#'+id).value;
+function resize(file,max=800){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(file)})}
+function startSession(i){
+  let s={name:'',exercises:[]};
+  if(i!==undefined&&i!=='free'&&S.routine[+i]){const d=S.routine[+i];s={name:d.name,exercises:d.exercises.map(e=>({name:e.name,sets:Array.from({length:+e.sets||3},()=>({kg:'',reps:''}))}))}}
+  tmp.session=s;open(sessionForm());
+}
+
+/* ============ Acciones ============ */
+const A={
+  tab:d=>{tab=d.v;render();window.scrollTo(0,0)},
+  close:()=>close(),
+  profile:()=>open(profileForm(false)),
+  saveProfile:async d=>{
+    const first=d.first==='1',prev=S.profile||{};
+    const p={name:val('p_name').trim()||'Campeón',avName:val('p_av').trim()||'Rocky',sex:val('p_sex'),age:+val('p_age')||30,height:+val('p_h')||175,weight:+val('p_w')||75,goal:val('p_goal'),act:+val('p_act'),days:+val('p_days'),notes:val('p_notes'),apiKey:val('p_key').trim()};
+    S.profile=p;
+    if(first||!S.weights.length||S.weights[S.weights.length-1].kg!==p.weight)S.weights=S.weights.filter(w=>w.d!==today()).concat({d:today(),kg:p.weight});
+    if(first)S.routine=buildRoutine();
+    await save();modal=null;render();
+  },
+  export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`outgym-backup-${today()}.json`;a.click()},
+  checkin:async d=>{
+    S.workouts=S.workouts.filter(w=>!(w.d===today()));
+    S.workouts.push({id:uid(),d:today(),went:d.v==='1'});await save();render();
+  },
+  startSession:d=>startSession(d.i),
+  feel:(d,b)=>{tmp.feel=d.v;[...$('#feel').children].forEach(x=>x.classList.toggle('on',x===b))},
+  addMeal:()=>{tmp.feel='';tmp.photo=null;open(mealForm())},
+  saveMeal:async()=>{
+    const name=val('m_name').trim();if(!name){alert('Poné qué comiste');return}
+    S.meals.push({id:uid(),d:today(),t:new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}),name,kcal:+val('m_kcal')||0,p:+val('m_p')||0,c:+val('m_c')||0,f:+val('m_f')||0,score:+val('m_score'),feel:tmp.feel||'',note:val('m_note'),photo:tmp.photo||null});
+    await save();close();
+  },
+  delMeal:async d=>{if(!confirm('¿Borrar esta comida?'))return;S.meals=S.meals.filter(m=>m.id!==d.id);await save();render()},
+  aiMeal:async()=>{
+    if(!tmp.photo){alert('Primero elegí una foto');return}
+    const b=$('#aiBtn');b.disabled=true;b.textContent='Analizando...';
+    try{
+      const t=targets();
+      const r=jsonFrom(await ai([{role:'user',content:[imgBlock(tmp.photo),{type:'text',text:`Analizá esta comida. Objetivo del usuario: ${P().goal==='lose'?'bajar grasa':P().goal==='gain'?'ganar músculo':'mantener'}. Respondé SOLO un JSON: {"name":"nombre corto en español","kcal":número estimado,"p":proteína g,"c":carbos g,"f":grasas g,"score":1-10 qué tan buena es para su objetivo,"comment":"1 frase"}`}]}],SYS,500));
+      $('#m_name').value=r.name||'';$('#m_kcal').value=Math.round(r.kcal||0);$('#m_p').value=Math.round(r.p||0);$('#m_c').value=Math.round(r.c||0);$('#m_f').value=Math.round(r.f||0);$('#m_score').value=clamp(Math.round(r.score||6),1,10);$('#sv').textContent=$('#m_score').value;$('#m_note').value=r.comment||'';
+    }catch(e){alert('No pude analizar: '+e.message)}
+    b.disabled=false;b.textContent='✨ Analizar foto con IA';
+  },
+  addMachine:()=>{tmp.photo=null;open(machineForm())},
+  saveMachine:async()=>{const name=val('mc_name').trim();if(!name){alert('Poné el nombre');return}S.machines.push({id:uid(),name,muscle:val('mc_mu'),photo:tmp.photo||null});await save();close()},
+  delMachine:async d=>{S.machines=S.machines.filter(m=>m.id!==d.id);await save();render()},
+  aiMachine:async()=>{
+    if(!tmp.photo){alert('Primero elegí una foto');return}
+    const b=$('#aiBtn');b.disabled=true;b.textContent='Reconociendo...';
+    try{const r=jsonFrom(await ai([{role:'user',content:[imgBlock(tmp.photo),{type:'text',text:`Identificá esta máquina o equipo de gimnasio. Respondé SOLO JSON: {"name":"nombre en español","muscle":"uno de: ${MUSCLES.join(', ')}"}`}]}],SYS,200));
+      $('#mc_name').value=r.name||'';if(MUSCLES.includes(r.muscle))$('#mc_mu').value=r.muscle}catch(e){alert('No pude reconocerla: '+e.message)}
+    b.disabled=false;b.textContent='✨ Reconocer con IA';
+  },
+  genRoutine:async d=>{
+    if(!hasAI()){S.routine=buildRoutine();await save();render();return}
+    const b=document.querySelector('[data-act=genRoutine]');b.disabled=true;b.textContent='Armando...';
+    try{const r=jsonFrom(await ai([{role:'user',content:`${context()}\nArmame una rutina de ${P().days} días por semana usando SOLO las máquinas/equipos del gym del usuario (más peso corporal si falta algo). Respondé SOLO JSON: {"routine":[{"name":"nombre del día","exercises":[{"name":"ejercicio","sets":3,"reps":"10-12"}]}]}`}],SYS,2500));
+      if(r.routine&&r.routine.length)S.routine=r.routine}catch(e){alert('La IA falló, uso la rutina automática. '+e.message);S.routine=buildRoutine()}
+    await save();render();
+  },
+  addSet:d=>{tmp.session.exercises[+d.i].sets.push({kg:'',reps:''});open(sessionForm())},
+  rmEx:d=>{tmp.session.exercises.splice(+d.i,1);open(sessionForm())},
+  addEx:()=>{const n=prompt('Nombre del ejercicio:');if(!n)return;tmp.session.exercises.push({name:n.trim(),sets:[{kg:'',reps:''},{kg:'',reps:''},{kg:'',reps:''}]});open(sessionForm())},
+  saveSession:async()=>{
+    const s=tmp.session,ex=s.exercises.map(e=>({name:e.name,sets:e.sets.filter(x=>x.reps!==''&&x.reps!=null).map(x=>({kg:+x.kg||0,reps:+x.reps}))})).filter(e=>e.sets.length);
+    S.workouts=S.workouts.filter(w=>w.d!==today());
+    S.workouts.push({id:uid(),d:today(),went:true,name:s.name,exercises:ex});await save();close();
+  },
+  delWork:async d=>{if(!confirm('¿Borrar este entreno?'))return;S.workouts=S.workouts.filter(w=>w.id!==d.id);await save();render()},
+  addDrink:()=>open(drinkForm()),
+  saveDrink:async()=>{S.drinks.push({id:uid(),d:today(),type:val('d_type'),n:Math.max(1,+val('d_n')||1)});await save();close()},
+  delDrink:async d=>{S.drinks=S.drinks.filter(x=>x.id!==d.id);await save();open(drinkForm())},
+  addWeight:async()=>{const v=+val('newW');if(!v)return;S.weights=S.weights.filter(w=>w.d!==today()).concat({d:today(),kg:v});await save();render()},
+  send:async()=>{
+    const t=val('chatIn').trim();if(!t)return;tmp.draft='';
+    S.chat.push({role:'user',content:t});render();
+    const b=$('#sendBtn');b.disabled=true;b.textContent='...';
+    try{const r=await ai(S.chat.slice(-10).map(c=>({role:c.role,content:c.content})),SYS+'\n\n'+context(),900);S.chat.push({role:'assistant',content:r})}
+    catch(e){S.chat.push({role:'assistant',content:'⚠️ Error: '+e.message})}
+    await save();render();
+  }
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b.dataset,b)});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.s)tmp.session.exercises[+t.dataset.i].sets[+t.dataset.j][t.dataset.s]=t.value;
+  if(t.id==='chatIn')tmp.draft=t.value;
+});
+document.addEventListener('change',async e=>{
+  const t=e.target,f=t.files&&t.files[0];
+  if((t.id==='mealPhoto'||t.id==='machPhoto')&&f){tmp.photo=await resize(f);const im=$(t.id==='mealPhoto'?'#mealPrev':'#machPrev');im.src=tmp.photo;im.classList.remove('hide')}
+  if(t.id==='imp'&&f){try{const d=JSON.parse(await f.text());if(!d.profile)throw 0;if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){S=d;await save();modal=null;render()}}catch{alert('Archivo inválido')}}
+});
+
+/* ============ Inicio ============ */
+(async()=>{S=Object.assign(blank(),await DB.get('state')||{});render()})();
+</script>
+</body>
+</html>
