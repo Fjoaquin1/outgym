@@ -100,7 +100,7 @@ const level=()=>Math.floor(Math.sqrt(xp()/6))+1;
 function mood(){
   const t=today(),y=addDays(t,-1);let p=50,why=[];
   const last=lastWorkout(),since=last?diffDays(t,last):99,st=streak();
-  if(S.workouts.some(w=>w.went&&w.d===t)){p+=20;why.push('entrenaste hoy 💪')}
+  if(S.workouts.some(w=>w.went&&w.d===t)){const bw=S.workouts.find(w=>w.went&&w.d===t);p+=20+Math.min(8,(bw.kcal||0)/60);why.push('entrenaste hoy 💪')}
   else if(since>2){p-=Math.min(30,(since-2)*8);why.push(since>=99?'todavía no entrenaste':`llevas ${since} días sin gym`)}
   p+=Math.min(st*2,20);
   const ms=S.meals.filter(m=>m.d===t||m.d===y);let avg=null;
@@ -126,48 +126,82 @@ function muscles(){
   const o={};for(const k in c)o[k]={sets:c[k],v:clamp(Math.sqrt(c[k]/40),0,1)};return o;
 }
 function avatar(m,st,ml,sex){
-  const fem=sex==='f', L=k=>ml[k].v*(fem&&k!=='piernas'?0.85:1);
+  const fem=sex==='f', L=k=>ml[k].v*(fem&&k!=='piernas'?0.8:1);
   const H=L('hombros'),B=L('brazos'),C=L('pecho'),K=L('core'),Lg=L('piernas'),Bk=L('espalda');
-  const col={epic:'#2ee59d',happy:'#5be37f',ok:'#b5d95c',tired:'#d4be72',sad:'#86a2d6',drunk:'#f08fc9',sick:'#9bbf63'}[m];
-  const arm=7+B*9, up=m==='epic'||m==='happy', ay=up?100:138, dk='#10241a';
+  const dk='#10241a', up=m==='epic'||m==='happy';
+  const skin={epic:'#f1c27d',happy:'#f1c27d',ok:'#f1c27d',tired:'#e3c79a',sad:'#e6c9a6',drunk:'#f4a98c',sick:'#c5d38f'}[m];
+  const hair=fem?'#5b3a29':'#3b2a20', shirt=fem?'#ec5a9a':'#e84855', shorts='#2b3a67';
+  const aw=11+B*10, tw=30+Bk*5+H*4, dr=9+H*11, lw=15+Lg*9;
   const E={
-   epic:`<path d="M66 108q11-16 22 0M112 108q11-16 22 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-   happy:`<circle cx="78" cy="106" r="8" fill="${dk}"/><circle cx="122" cy="106" r="8" fill="${dk}"/><circle cx="80" cy="103" r="2.5" fill="#fff"/><circle cx="124" cy="103" r="2.5" fill="#fff"/>`,
-   ok:`<circle cx="78" cy="106" r="7" fill="${dk}"/><circle cx="122" cy="106" r="7" fill="${dk}"/>`,
-   tired:`<path d="M66 106q12 9 24 0M110 106q12 9 24 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M68 118q10 4 20 0M112 118q10 4 20 0" stroke="#0004" stroke-width="3" fill="none"/>`,
-   sad:`<circle cx="78" cy="108" r="7" fill="${dk}"/><circle cx="122" cy="108" r="7" fill="${dk}"/><path d="M64 94l24 7M136 94l-24 7" stroke="${dk}" stroke-width="4" stroke-linecap="round"/><path d="M82 120q-4 10 0 14q4-4 0-14" fill="#5ab3ff"/>`,
-   drunk:`<text x="64" y="116" font-size="30" font-weight="900" fill="${dk}">@</text><text x="108" y="116" font-size="30" font-weight="900" fill="${dk}">@</text><circle cx="62" cy="126" r="8" fill="#ff6fae" opacity=".6"/><circle cx="138" cy="126" r="8" fill="#ff6fae" opacity=".6"/>`,
-   sick:`<path d="M68 98l20 16M88 98l-20 16M112 98l20 16M132 98l-20 16" stroke="${dk}" stroke-width="4" stroke-linecap="round"/><path d="M150 84q-5 10 0 14q5-4 0-14" fill="#9fd7ff"/>`
+   epic:`<path d="M75 88q9-11 18 0M107 88q9-11 18 0" stroke="${dk}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+   happy:`<circle cx="84" cy="86" r="6" fill="${dk}"/><circle cx="116" cy="86" r="6" fill="${dk}"/><circle cx="86" cy="84" r="2" fill="#fff"/><circle cx="118" cy="84" r="2" fill="#fff"/>`,
+   ok:`<circle cx="84" cy="86" r="5.5" fill="${dk}"/><circle cx="116" cy="86" r="5.5" fill="${dk}"/>`,
+   tired:`<path d="M76 85q8 8 16 0M108 85q8 8 16 0" stroke="${dk}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M77 95q7 4 14 0M109 95q7 4 14 0" stroke="#0003" stroke-width="2.5" fill="none"/>`,
+   sad:`<circle cx="84" cy="88" r="5.5" fill="${dk}"/><circle cx="116" cy="88" r="5.5" fill="${dk}"/><path d="M75 79L92 73M125 79L108 73" stroke="${hair}" stroke-width="3.5" stroke-linecap="round"/><path d="M80 96q-4 8 0 11q4-3 0-11" fill="#5ab3ff"/>`,
+   drunk:`<text x="73" y="96" font-size="24" font-weight="900" fill="${dk}">@</text><text x="105" y="96" font-size="24" font-weight="900" fill="${dk}">@</text>`,
+   sick:`<path d="M77 79l14 14M91 79l-14 14M109 79l14 14M123 79l-14 14" stroke="${dk}" stroke-width="3.5" stroke-linecap="round"/><path d="M142 62q-5 9 0 12q5-3 0-12" fill="#9fd7ff"/>`
   }[m];
   const M={
-   epic:`<path d="M78 130q22 30 44 0z" fill="${dk}"/><path d="M90 143q10 8 20 0" fill="#ff7a8a"/>`,
-   happy:`<path d="M80 132q20 20 40 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-   ok:`<path d="M86 138h28" stroke="${dk}" stroke-width="5" stroke-linecap="round"/>`,
-   tired:`<path d="M88 140q12-7 24 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-   sad:`<path d="M84 144q16-16 32 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-   drunk:`<path d="M80 138q7 9 14 0t14 0t14 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M96 144q4 14 10 0" fill="#ff7a8a"/>`,
-   sick:`<path d="M82 142q6-9 12 0t12 0t12 0" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+   epic:`<path d="M86 99Q100 119 114 99Z" fill="${dk}"/><path d="M93 109Q100 114 107 109Q100 105 93 109Z" fill="#ff7a8a"/>`,
+   happy:`<path d="M88 100Q100 111 112 100" stroke="${dk}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+   ok:`<path d="M90 104h20" stroke="${dk}" stroke-width="3.5" stroke-linecap="round"/>`,
+   tired:`<path d="M92 106q8-5 16 0" stroke="${dk}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+   sad:`<path d="M90 108Q100 98 110 108" stroke="${dk}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+   drunk:`<path d="M86 103q5 6 10 0t10 0t10 0" stroke="${dk}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M98 108q3 9 8 0" fill="#ff7a8a"/>`,
+   sick:`<path d="M88 106q4-6 8 0t8 0t8 0" stroke="${dk}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
   }[m];
-  const acc={epic:'✨',tired:'💤',drunk:'🍺',sick:'🤒',sad:'☁️',happy:'',ok:''}[m];
-  return `<svg class="av ${m}" viewBox="0 0 200 230" aria-label="avatar ${m}">
-   <ellipse cx="100" cy="218" rx="58" ry="8" fill="#0006"/>
+  const blush=(m==='happy'||m==='epic'||m==='drunk')?`<circle cx="71" cy="98" r="6" fill="#ff7a9e" opacity="${m==='drunk'?.7:.5}"/><circle cx="129" cy="98" r="6" fill="#ff7a9e" opacity="${m==='drunk'?.7:.5}"/>`:'';
+  const arm=s=>{
+    const sx=100+s*34;
+    if(up)return `<path d="M${sx} 134L${100+s*60} 142L${100+s*56} 104" stroke="${skin}" stroke-width="${aw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="${100+s*58}" cy="124" r="${5+B*10}" fill="${skin}"/>${B>.2?`<circle cx="${100+s*60}" cy="120" r="${B*4}" fill="#fff" opacity=".22"/>`:''}
+      <circle cx="${100+s*56}" cy="98" r="${8+B*2}" fill="${skin}"/>`;
+    return `<path d="M${sx} 134L${100+s*47} 176" stroke="${skin}" stroke-width="${aw}" stroke-linecap="round" fill="none"/>
+      ${B>.2?`<circle cx="${100+s*42}" cy="152" r="${3+B*8}" fill="${skin}"/>`:''}<circle cx="${100+s*48}" cy="181" r="${8+B*2}" fill="${skin}"/>`;
+  };
+  const acc={epic:'✨',tired:'💤',drunk:'🍺',sick:'🤒',sad:'☁️'}[m]||'';
+  return `<svg class="av ${m}" viewBox="0 0 200 240" aria-label="avatar ${m}">
+   <ellipse cx="100" cy="232" rx="54" ry="7" fill="#0006"/>
    <g class="bob">
-    ${fem?`<path d="M46 112Q40 52 100 50Q160 52 154 112L160 172Q150 178 146 162L54 162Q50 178 40 172Z" fill="#5b3a29"/>`:''}
-    <path d="M56 104L${34} ${ay}" stroke="${col}" stroke-width="${arm*1.7}" stroke-linecap="round"/><path d="M144 104L166 ${ay}" stroke="${col}" stroke-width="${arm*1.7}" stroke-linecap="round"/>
-    ${(()=>{const lw=22+Lg*17;return `<rect x="${81.5-lw/2}" y="180" width="${lw}" height="32" rx="11" fill="${col}"/><rect x="${118.5-lw/2}" y="180" width="${lw}" height="32" rx="11" fill="${col}"/>`})()}
-    <rect x="${48-4*Bk}" y="62" width="${104+8*Bk}" height="126" rx="50" fill="${col}"/>
-    <circle cx="${54-H*3}" cy="100" r="${6+H*15}" fill="${col}"/><circle cx="${146+H*3}" cy="100" r="${6+H*15}" fill="${col}"/>
-    ${H>.15?`<circle cx="${54-H*3}" cy="97" r="${H*8}" fill="#fff" opacity=".14"/><circle cx="${146+H*3}" cy="97" r="${H*8}" fill="#fff" opacity=".14"/>`:''}
-    <ellipse cx="${100-17-C*3}" cy="160" rx="${13+C*9}" ry="${8+C*6}" fill="#fff" opacity=".14"/><ellipse cx="${100+17+C*3}" cy="160" rx="${13+C*9}" ry="${8+C*6}" fill="#fff" opacity=".14"/>
-    ${[0,1,2].filter(i=>K>.12+i*.28).map(i=>`<rect x="88" y="${171+i*6.5}" width="10" height="5" rx="2" fill="#000" opacity=".16"/><rect x="102" y="${171+i*6.5}" width="10" height="5" rx="2" fill="#000" opacity=".16"/>`).join('')}
-    ${st>=7?'<rect x="49" y="74" width="102" height="11" rx="5" fill="#ef4444"/><path d="M148 79l14 -6M148 82l14 6" stroke="#ef4444" stroke-width="4"/>':''}
-    ${E}${M}
-    ${fem?`<path d="M67 100l-7-4M71 97l-4-7M133 100l7-4M129 97l4-7" stroke="${dk}" stroke-width="3" stroke-linecap="round"/><path d="M50 84Q100 36 150 84Q122 66 100 72Q78 66 50 84Z" fill="#5b3a29"/>${st<7?'<text x="122" y="78" font-size="22">🎀</text>':''}`:''}
-    ${up?`<text x="14" y="${ay-12}" font-size="26">🏋️</text>`:''}
-    ${acc?`<text x="150" y="60" font-size="26">${acc}</text>`:''}
-    ${st>=3?'<text x="30" y="60" font-size="24">🔥</text>':''}
+    ${fem?`<path d="M52 80Q50 26 100 26Q150 26 148 80L156 140Q146 150 138 134L62 134Q54 150 44 140Z" fill="${hair}"/>`:''}
+    <rect x="${88-lw/2}" y="190" width="${lw}" height="28" rx="7" fill="${skin}"/><rect x="${112-lw/2}" y="190" width="${lw}" height="28" rx="7" fill="${skin}"/>
+    <ellipse cx="88" cy="222" rx="${13+Lg*3}" ry="7" fill="#e8eef4"/><ellipse cx="112" cy="222" rx="${13+Lg*3}" ry="7" fill="#e8eef4"/>
+    <rect x="${72-Lg*3}" y="170" width="${56+Lg*6}" height="26" rx="9" fill="${shorts}"/>
+    <path d="M${100-tw} 124L${100+tw} 124L128 176L72 176Z" fill="${shirt}" stroke="${shirt}" stroke-width="14" stroke-linejoin="round"/>
+    <ellipse cx="86" cy="140" rx="${9+C*6}" ry="${7+C*4}" fill="#fff" opacity=".16"/><ellipse cx="114" cy="140" rx="${9+C*6}" ry="${7+C*4}" fill="#fff" opacity=".16"/>
+    ${[0,1,2].filter(i=>K>.12+i*.28).map(i=>`<rect x="89" y="${153+i*7.5}" width="9" height="5.5" rx="2" fill="#000" opacity=".16"/><rect x="102" y="${153+i*7.5}" width="9" height="5.5" rx="2" fill="#000" opacity=".16"/>`).join('')}
+    <circle cx="${66-H*3}" cy="132" r="${dr}" fill="${skin}"/><circle cx="${134+H*3}" cy="132" r="${dr}" fill="${skin}"/>
+    ${H>.15?`<circle cx="${66-H*3}" cy="129" r="${H*6}" fill="#fff" opacity=".2"/><circle cx="${134+H*3}" cy="129" r="${H*6}" fill="#fff" opacity=".2"/>`:''}
+    ${arm(-1)}${arm(1)}
+    <circle cx="57" cy="82" r="7" fill="${skin}"/><circle cx="143" cy="82" r="7" fill="${skin}"/>
+    <circle cx="100" cy="78" r="44" fill="${skin}"/>
+    <path d="M55 78Q54 30 100 31Q146 30 145 78Q124 55 100 59Q76 55 55 78Z" fill="${hair}"/>
+    ${fem?`<path d="M76 85l-6-4M80 82l-3-6M124 85l6-4M120 82l3-6" stroke="${dk}" stroke-width="2.5" stroke-linecap="round"/><path d="M128 50l-12-7v14zM128 50l12-7v14z" fill="#ff6fa8"/><circle cx="128" cy="50" r="4" fill="#e8407f"/>`:''}
+    ${st>=7?'<rect x="56" y="58" width="88" height="8" rx="4" fill="#ef4444"/><path d="M142 62l14-6M142 64l14 6" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>':''}
+    ${E}${M}${blush}
+    ${acc?`<text x="146" y="46" font-size="24">${acc}</text>`:''}
+    ${st>=3?'<text x="28" y="46" font-size="24">🔥</text>':''}
    </g></svg>`;
 }
+
+/* Apple Watch: el Atajo copia "OUTGYM|kcal|min|pulsoProm|pulsoMax|tipo|fecha" */
+function applyWatch(txt){
+  const m=(txt||'').match(/OUTGYM\|([^\n]*)/);if(!m)return false;
+  const [kcal,min,hr,hrMax,type,date]=m[1].split('|');
+  const d=/^\d{4}-\d{2}-\d{2}$/.test((date||'').trim())?date.trim():today();
+  const num=v=>Math.round(parseFloat(String(v||'').replace(',','.'))||0);
+  let w=S.workouts.find(x=>x.d===d&&x.went);
+  if(!w){S.workouts=S.workouts.filter(x=>x.d!==d);w={id:uid(),d,went:true};S.workouts.push(w)}
+  Object.assign(w,{kcal:num(kcal),min:num(min),hr:num(hr),hrMax:num(hrMax),wtype:(type||'').trim(),watch:true});
+  if(!w.name&&w.wtype)w.name=w.wtype;
+  return true;
+}
+const watchLine=w=>w.watch?`<div class="mu">⌚ ${w.kcal} kcal · ${w.min} min${w.hr?` · ❤️ ${w.hr} prom / ${w.hrMax} máx`:''}</div>`:'';
+function watchForm(){return `<h2 style="margin-top:0">⌚ Importar del Apple Watch</h2><p class="mu">1) Terminá tu entreno y corré el Atajo "Outgym Watch" en el iPhone. 2) Volvé acá y tocá pegar.</p>
+<button style="width:100%" data-act="watchPaste">📋 Pegar desde el portapapeles</button>
+<label>O pegá el texto acá</label><textarea id="w_txt" rows="3" placeholder="OUTGYM|520|48|141|172|Fuerza|2026-12-22"></textarea>
+<div class="row" style="margin-top:12px"><button data-act="watchText">Importar</button><button class="sec" data-act="close">Cancelar</button></div>`}
+async function finishWatch(t){if(!applyWatch(t)){alert('No encontré datos del Atajo (el texto debe empezar con OUTGYM|).');return}await save();close()}
 
 /* ============ IA opcional (tu propia API key, se guarda sólo en tu navegador) ============ */
 const hasAI=()=>!!(P()&&P().apiKey);
@@ -236,6 +270,7 @@ function advice(){
   const went=S.workouts.some(w=>w.went&&w.d===t),nd=nextRoutineDay();
   if(!went){if(since>=3)out.push(`Llevás ${since>=99?'un tiempo':since+' días'} sin entrenar. Hoy andá aunque sea 30 min: el avatar te lo va a agradecer.`);else if(nd)out.push(`Hoy te toca: ${nd.name}.`);else out.push('Armá tu rutina en la pestaña Entreno según las máquinas de tu gym.')}
   else out.push('¡Entrenaste hoy! Priorizá proteína y dormir 7-8 h para recuperar.');
+  const wr=S.workouts.find(w=>w.went&&w.d===t);if(wr&&wr.kcal)out.push(`Tu Watch marcó ${wr.kcal} kcal activas${wr.hr?' y pulso medio '+wr.hr:''}. Reponé con proteína y carbos.`);
   const pr=sum(ms,'p'),kc=sum(ms,'kcal');
   if(ms.length&&pr<tg.prot*0.6&&new Date().getHours()>=16)out.push(`Proteína baja hoy (${Math.round(pr)}g de ${tg.prot}g). Sumá huevos, pollo, atún, yogur griego o legumbres.`);
   if(kc>tg.kcal*1.1)out.push(`Ya pasaste tu meta de calorías (${Math.round(kc)}/${tg.kcal}). Cena liviana y mucha agua.`);
@@ -262,10 +297,10 @@ function vHoy(){
    <div class="mu">XP al próximo nivel</div><div class="bar"><i style="width:${pct}%;background:var(--warn)"></i></div></div>
   <div class="grid3"><div class="stat"><b>🔥 ${st}</b><span class="mu">racha</span></div><div class="stat"><b>${kc}</b><span class="mu">/${tg.kcal} kcal</span></div><div class="stat"><b>${pr}g</b><span class="mu">/${tg.prot}g prot</span></div></div>
   <div class="card"><h3>¿Fuiste al gym hoy?</h3>
-   ${went?`<p>✅ Registrado${went.name?': <b>'+esc(went.name)+'</b>':''}</p><button class="sec" data-act="startSession">Cargar detalle del entreno</button>`
+   ${went?`<p>✅ Registrado${went.name?': <b>'+esc(went.name)+'</b>':''}</p>${watchLine(went)}<button class="sec" data-act="startSession">Cargar detalle del entreno</button>`
      :`<div class="row" style="margin-top:8px"><button data-act="checkin" data-v="1">✅ Fui</button><button class="sec" data-act="startSession">📝 Fui y cargo series</button><button class="bad" data-act="checkin" data-v="0">${skipped?'Hoy no fui ✓':'❌ No fui'}</button></div>`}
    ${nd&&!went?`<p class="mu">Rutina sugerida hoy: <b>${esc(nd.name)}</b></p>`:''}</div>
-  <div class="row"><button class="sec" data-act="addMeal">🍽️ Comida</button><button class="sec" data-act="addDrink">🍺 Bebida (${drinksOn(t)} hoy)</button></div>
+  <div class="row"><button class="sec" data-act="addMeal">🍽️ Comida</button><button class="sec" data-act="addDrink">🍺 Bebida (${drinksOn(t)} hoy)</button><button class="sec" data-act="watch">⌚ Watch</button></div>
   <h2>Tu coach dice</h2>${advice().map(a=>`<div class="tip">${esc(a)}</div>`).join('')}`;
 }
 
@@ -293,9 +328,9 @@ function vEntreno(){
    ${hasAI()?'<div class="mu">Con IA activada: se arma con tus máquinas y tu perfil.</div>':'<div class="mu">Se arma según las máquinas de tu gym, tu objetivo y días por semana.</div>'}
    ${S.routine.length?S.routine.map((d,i)=>`<div class="card" style="background:var(--card2)"><div class="row sb"><b>Día ${i+1} · ${esc(d.name)}</b><button class="sm" style="flex:none" data-act="startSession" data-i="${i}">Empezar</button></div>
      ${d.exercises.map(e=>`<div class="mu">• ${esc(e.name)} — ${e.sets}×${e.reps}</div>`).join('')}</div>`).join(''):'<p class="mu">Primero cargá las máquinas de tu gym (pestaña "Mi gym") y generá tu rutina.</p>'}</div>
-  <div class="row"><button class="sec" data-act="startSession" data-i="free">➕ Entreno libre</button></div>
+  <div class="row"><button class="sec" data-act="startSession" data-i="free">➕ Entreno libre</button><button class="sec" data-act="watch">⌚ Importar Watch</button></div>
   <h2>Historial</h2>${wk.map(w=>`<div class="card"><div class="row sb"><b>${dayName(w.d)}${w.name?' · '+esc(w.name):''}</b><button class="sec sm" style="flex:none" data-act="delWork" data-id="${w.id}">✕</button></div>
-   ${(w.exercises||[]).map(e=>`<div class="mu">${esc(e.name)}: ${e.sets.map(s=>`${s.kg||0}kg×${s.reps}`).join(', ')}</div>`).join('')||'<div class="mu">Sin detalle</div>'}</div>`).join('')||'<div class="mu">Aún no hay entrenos.</div>'}`;
+   ${watchLine(w)}${(w.exercises||[]).map(e=>`<div class="mu">${esc(e.name)}: ${e.sets.map(s=>`${s.kg||0}kg×${s.reps}`).join(', ')}</div>`).join('')||'<div class="mu">Sin detalle</div>'}</div>`).join('')||'<div class="mu">Aún no hay entrenos.</div>'}`;
 }
 
 function vGym(){
@@ -470,6 +505,9 @@ const A={
     S.workouts.push({id:uid(),d:today(),went:true,name:s.name,exercises:ex});await save();close();
   },
   delWork:async d=>{if(!confirm('¿Borrar este entreno?'))return;S.workouts=S.workouts.filter(w=>w.id!==d.id);await save();render()},
+  watch:()=>open(watchForm()),
+  watchPaste:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!t){alert('No pude leer el portapapeles. Pegá el texto en el cuadro.');return}await finishWatch(t)},
+  watchText:()=>finishWatch(val('w_txt')),
   addDrink:()=>open(drinkForm()),
   saveDrink:async()=>{S.drinks.push({id:uid(),d:today(),type:val('d_type'),n:Math.max(1,+val('d_n')||1)});await save();close()},
   delDrink:async d=>{S.drinks=S.drinks.filter(x=>x.id!==d.id);await save();open(drinkForm())},
