@@ -140,7 +140,7 @@ function queuePush(){if(!CLOUD||!USER)return;clearTimeout(pushT);pushT=setTimeou
 async function push(){
   if(!USER||!S)return;
   const d=JSON.parse(JSON.stringify(S));if(d.profile)delete d.profile.apiKey;
-  try{const{error}=await sb.from('user_data').upsert({user_id:USER.id,data:d,updated_at:new Date(S._ts||Date.now()).toISOString()});if(error)throw error;sync='ok'}catch(e){sync='error';syncErr='Error al subir: '+(e.message||e.code||e)}
+  try{const{error}=await sb.from('user_data').upsert({user_id:USER.id,data:d,updated_at:new Date(S._ts||Date.now()).toISOString()});if(error)throw error;sync='ok'}catch(e){sync='error';syncErr=navigator.onLine?'Error al subir: '+(e.message||e.code||e):'Sin conexión: se sube cuando vuelva internet'}
   updateSync();publishStats();
 }
 async function loadCloud(){
@@ -165,7 +165,7 @@ async function boot(){
   else{KEY='state';S=Object.assign(blank(),await DB.get('state')||{})}
   render();
 }
-const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[],wellness:{},fluids:[],plan:{},reports:{},body:[],favs:[],supps:[],suppLog:{},menu:null});
+const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[],wellness:{},fluids:[],plan:{},reports:{},body:[],favs:[],supps:[],suppLog:{},menu:null,customDrinks:[],customFluids:[]});
 
 /* ============ Cálculos ============ */
 const P=()=>S.profile;
@@ -206,10 +206,11 @@ const fxNow=()=>{const w=well(today());return{bags:!!(w&&w.sleepH!=null&&w.sleep
 const wellTxt=()=>{const w=well(today()),r=recovery();return w?`Chequeo de hoy: sueño ${w.sleepH??'?'} h (calidad ${w.sleepQ||'?'}/5), siesta ${w.nap||0} min, cigarrillos ${w.cig||0}, agua ${fmtL(waterMl(today()))} de ${fmtL(waterGoal())}, cafeína ${cafMg(today())} mg, azúcar de bebidas ${sugG(today())} g, estrés ${w.stress||'?'}/5${w.pain?', molestias: '+w.pain:''}${r?'. Recuperación '+r.sc+'/100.':'.'}`:'Sin chequeo de bienestar hoy.'};
 const FLUIDS={'Agua':{ml:250,caf:0,sug:0,w:1},'Agua con gas':{ml:330,caf:0,sug:0,w:1},'Café':{ml:200,caf:40,sug:0},'Té':{ml:250,caf:20,sug:0},'Mate':{ml:300,caf:30,sug:0},'Gaseosa':{ml:350,caf:10,sug:10.6},'Jugo':{ml:250,caf:0,sug:9},'Bebida deportiva':{ml:500,caf:0,sug:6},'Energizante':{ml:250,caf:32,sug:11},'Leche':{ml:250,caf:0,sug:0},'Otra':{ml:250,caf:0,sug:0}};
 const fluidsOn=d=>(S.fluids||[]).filter(x=>x.d===d);
-const isW=x=>!!(FLUIDS[x.type]&&FLUIDS[x.type].w);
+const fl=t=>FLUIDS[t]||(S.customFluids||[]).find(x=>x.name===t)||null;
+const isW=x=>!!(fl(x.type)&&fl(x.type).w);
 const waterMl=d=>{const f=fluidsOn(d),lw=well(d);return f.filter(isW).reduce((s,x)=>s+x.ml,0)+(!f.length&&lw&&lw.water?lw.water*250:0)};
-const cafMg=d=>Math.round(fluidsOn(d).reduce((s,x)=>s+x.ml/100*((FLUIDS[x.type]||{}).caf||0),0));
-const sugG=d=>Math.round(fluidsOn(d).reduce((s,x)=>s+x.ml/100*((FLUIDS[x.type]||{}).sug||0),0));
+const cafMg=d=>Math.round(fluidsOn(d).reduce((s,x)=>s+x.ml/100*((fl(x.type)||{}).caf||0),0));
+const sugG=d=>Math.round(fluidsOn(d).reduce((s,x)=>s+x.ml/100*((fl(x.type)||{}).sug||0),0));
 const otherMl=d=>fluidsOn(d).filter(x=>!isW(x)).reduce((s,x)=>s+x.ml,0);
 const waterGoal=()=>{const t=S.workouts.some(w=>w.went&&w.d===today());return Math.round((lastWeight()*35+(t?500:0))/50)*50};
 const fmtL=ml=>(ml/1000).toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+' L';
@@ -497,17 +498,25 @@ function hydCard(){
   ${cafMg(t)||sugG(t)||otherMl(t)?`<div class="chips" style="margin-top:12px">${cafMg(t)?`<span class="chip">Cafeína ${cafMg(t)} mg</span>`:''}${sugG(t)?`<span class="chip">Azúcar ${sugG(t)} g</span>`:''}${otherMl(t)?`<span class="chip">Otras bebidas ${fmtL(otherMl(t))}</span>`:''}</div>`:''}</div>`;
 }
 function fluidsForm(){
-  const t=today(),wm=waterMl(t),wg=waterGoal(),pct=clamp(wm/wg*100,0,100),list=fluidsOn(t).slice().reverse();
-  return `<h2>Hidratación</h2><div class="mu">Meta de hoy: ${fmtL(wg)} (35 ml por kg${S.workouts.some(w=>w.went&&w.d===t)?' + 500 ml por entrenar':''})</div>
+  const t=today(),wm=waterMl(t),wg=waterGoal(),pct=clamp(wm/wg*100,0,100),cf=S.customFluids||[],ed=tmp.editFluid&&(S.fluids||[]).find(x=>x.id===tmp.editFluid)||null;
+  const sel=ed?ed.type:(tmp.selFluid||'Agua'),selF=fl(sel)||{ml:250};
+  const recent=(S.fluids||[]).slice().sort((a,b)=>(b.d+(b.t||'')).localeCompare(a.d+(a.t||''))).slice(0,15);
+  return `<h2 style="margin-top:0">Hidratación</h2><div class="mu">Meta de hoy: ${fmtL(wg)} (35 ml por kg${S.workouts.some(w=>w.went&&w.d===t)?' + 500 ml por entrenar':''})</div>
   <div class="card" style="margin:12px 0"><div class="row sb"><div style="flex:1"><div class="big">${fmtL(wm)}</div><div class="mu">de agua</div></div><div style="flex:1;text-align:right"><div class="mu">Cafeína ${cafMg(t)} mg</div><div class="mu">Azúcar ${sugG(t)} g</div><div class="mu">Otras bebidas ${fmtL(otherMl(t))}</div></div></div><div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:var(--info)"></i></div></div>
-  <h3>Agregar agua</h3><div class="grid3" style="margin-top:8px">${[[250,'250 ml'],[330,'330 ml'],[500,'500 ml'],[750,'750 ml'],[1000,'1 L'],[1500,'1,5 L']].map(([v,l])=>`<button class="sec" data-act="addFluid" data-t="Agua" data-ml="${v}">+ ${l}</button>`).join('')}</div>
-  <h3>Otra cantidad o bebida</h3><div class="grid2" style="margin-top:6px"><div><label>Tipo</label><select id="f_type" onchange="fluidPreset()">${Object.keys(FLUIDS).map(k=>opt(k,k,'')).join('')}</select></div><div><label>Cantidad (ml)</label><input id="f_ml" type="number" min="10" step="10" value="250"></div></div>
-  <button style="width:100%;margin-top:10px" data-act="addFluidCustom">Agregar</button>
-  <h3>Hoy</h3>${list.map(x=>`<div class="row sb" style="padding:5px 0"><span>${esc(x.type)} · ${x.ml} ml <span class="mu">${x.t||''}</span></span><button class="sec sm" style="flex:none" data-act="delFluid" data-id="${x.id}">{{x}}</button></div>`).join('')||'<div class="mu">Todavía no registraste nada.</div>'}
+  <h3>Agregar agua (hoy)</h3><div class="grid3" style="margin-top:8px">${[[250,'250 ml'],[330,'330 ml'],[500,'500 ml'],[750,'750 ml'],[1000,'1 L'],[1500,'1,5 L']].map(([v,l])=>`<button class="sec" data-act="addFluid" data-t="Agua" data-ml="${v}">+ ${l}</button>`).join('')}</div>
+  <h3>${ed?'Editar bebida':'Otra cantidad o bebida'}</h3><div class="grid2" style="margin-top:6px"><div><label>Tipo</label><select id="f_type" onchange="fluidPreset()">${Object.keys(FLUIDS).map(k=>opt(k,k,sel)).join('')}${cf.map(x=>opt(x.name,x.name+' ★',sel)).join('')}</select></div><div><label>Cantidad (ml)</label><input id="f_ml" type="number" min="10" step="10" value="${ed?ed.ml:selF.ml}"></div></div>
+  <label>Fecha</label><input id="f_date" type="date" value="${ed?ed.d:t}" max="${t}">
+  <button style="width:100%;margin-top:10px" data-act="addFluidCustom">${ed?'Guardar cambios':'Agregar'}</button>${ed?'<button class="sec" style="width:100%;margin-top:8px" data-act="fluids">Cancelar edición</button>':''}
+  <h3>Crear una bebida nueva</h3><div class="mu">Para bebidas que tomás seguido y no están en la lista. Queda guardada para elegirla siempre.</div>
+  <div class="grid2"><div><label>Nombre</label><input id="n_name" placeholder="Ej: Cold brew"></div><div><label>ml habituales</label><input id="n_ml" type="number" value="250"></div><div><label>Cafeína (mg por 100 ml)</label><input id="n_caf" type="number" value="0"></div><div><label>Azúcar (g por 100 ml)</label><input id="n_sug" type="number" step="0.5" value="0"></div></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="n_w" style="width:auto;min-height:0"> Cuenta como agua (ej: agua saborizada sin azúcar)</label>
+  <button class="sec" style="width:100%;margin-top:10px" data-act="fluidNew">{{plus}}Crear bebida</button>
+  ${cf.length?`<h3>Mis bebidas</h3>${cf.map(x=>`<div class="row sb" style="padding:4px 0"><span>${esc(x.name)} <span class="mu">${x.ml} ml · ${x.caf} mg caf. · ${x.sug} g azúc.</span></span><button class="sec sm" style="flex:none" data-act="fluidDelCustom" data-n="${esc(x.name)}">{{x}}</button></div>`).join('')}`:''}
+  <h3>Registradas</h3>${recent.map(x=>`<div class="row sb" style="padding:5px 0"><span>${x.d===t?'Hoy':dayName(x.d)} · ${esc(x.type)} · ${x.ml} ml <span class="mu">${x.t||''}</span></span><div class="row" style="flex:none;gap:6px"><button class="sec sm" style="flex:none" data-act="editFluid" data-id="${x.id}" aria-label="Editar">{{pencil}}</button><button class="sec sm" style="flex:none" data-act="delFluid" data-id="${x.id}">{{x}}</button></div></div>`).join('')||'<div class="mu">Todavía no registraste nada.</div>'}
   <button class="sec" style="width:100%;margin-top:16px" data-act="close">Listo</button>`;
 }
-function fluidPreset(){$('#f_ml').value=FLUIDS[$('#f_type').value].ml}
-function pushFluid(type,ml){(S.fluids=S.fluids||[]).push({id:uid(),d:today(),t:new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}),type,ml})}
+function fluidPreset(){const f=fl($('#f_type').value);if(f)$('#f_ml').value=f.ml}
+function pushFluid(type,ml,d){(S.fluids=S.fluids||[]).push({id:uid(),d:d||today(),t:new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}),type,ml})}
 function waterBars(){
   const t=today(),ds=Array.from({length:14},(_,i)=>addDays(t,i-13)),v=ds.map(d=>waterMl(d)/1000),goal=waterGoal()/1000,mx=Math.max(3,goal*1.3,...v),ly=86-goal/mx*62;
   return `<svg viewBox="0 0 320 110" style="width:100%"><line x1="8" x2="312" y1="${ly}" y2="${ly}" stroke="#5aa9ff" stroke-dasharray="4 4" opacity=".6"/>${v.map((h,i)=>{const bh=h/mx*62;return `<rect x="${10+i*21.5}" y="${86-bh}" width="15" height="${bh}" rx="4" fill="${h>=goal?'#5aa9ff':h>=goal*.6?'#8fc4ff':h>0?'#34517a':'#232935'}"/><text x="${17.5+i*21.5}" y="102" text-anchor="middle" fill="#8a93a3" font-size="8">${ds[i].slice(8)}</text>`}).join('')}<text x="10" y="14" fill="#8a93a3" font-size="10">línea: meta ${goal.toFixed(1)} L</text></svg>`;
@@ -747,7 +756,7 @@ function edForm(){
 }
 const edClean=()=>tmp.ed.exercises.filter(x=>x.name.trim()).map(x=>({name:x.name.trim(),sets:Math.max(1,+x.sets||1),reps:String(x.reps||'').trim()||'10'}));
 function vEntreno(){
-  const wk=S.workouts.filter(w=>w.went).slice().sort((a,b)=>a.d.localeCompare(b.d)).slice(-8).reverse();
+  const wk=S.workouts.filter(w=>w.went).slice().sort((a,b)=>a.d.localeCompare(b.d)).slice(-15).reverse();
   return `<h1>Entreno</h1>
   <div style="margin-top:12px">${sugCard()}</div>
   ${planCard()}
@@ -756,7 +765,7 @@ function vEntreno(){
    ${S.routine.length?S.routine.map((d,i)=>`<div class="card" style="background:var(--card2)"><div class="row sb"><b>Día ${i+1} · ${esc(d.name)}</b><div class="row" style="flex:none;gap:6px"><button class="sm sec" style="flex:none" data-act="routEdit" data-i="${i}">{{pencil}}Editar</button><button class="sm" style="flex:none" data-act="startSession" data-i="${i}">Empezar</button></div></div>
      ${d.exercises.map(e=>`<div class="mu">• ${esc(e.name)} — ${e.sets}×${e.reps}</div>`).join('')}</div>`).join(''):'<p class="mu">Primero cargá las máquinas de tu gym (pestaña "Mi gym") y generá tu rutina.</p>'}</div>
   <div class="row"><button class="sec" data-act="startSession" data-i="free">{{plus}} Entreno libre</button><button class="sec" data-act="watch">{{watch}} Importar Watch</button></div>
-  <h2>Historial</h2>${wk.map(w=>`<div class="card"><div class="row sb"><b>${dayName(w.d)}${w.name?' · '+esc(w.name):''}</b><button class="sec sm" style="flex:none" data-act="delWork" data-id="${w.id}">{{x}}</button></div>
+  <h2>Historial</h2>${wk.map(w=>`<div class="card"><div class="row sb"><b>${dayName(w.d)}${w.name?' · '+esc(w.name):''}</b><div class="row" style="flex:none;gap:6px"><button class="sec sm" style="flex:none" data-act="editWork" data-id="${w.id}" aria-label="Editar">{{pencil}}</button><button class="sec sm" style="flex:none" data-act="delWork" data-id="${w.id}">{{x}}</button></div></div>
    ${watchLine(w)}${(w.exercises||[]).map(e=>`<div class="mu">${esc(e.name)}: ${e.sets.map(s=>`${s.kg||0}kg×${s.reps}`).join(', ')}</div>`).join('')||'<div class="mu">Sin detalle</div>'}</div>`).join('')||'<div class="mu">Aún no hay entrenos.</div>'}`;
 }
 
@@ -961,16 +970,26 @@ function machineForm(){
   <div class="row" style="margin-top:14px"><button data-act="saveMachine">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
 }
 const DRINKS={'Cerveza lata (355 ml, 5%)':[355,5],'Cerveza pinta (500 ml, 5%)':[500,5],'Vino copa (150 ml, 12.5%)':[150,12.5],'Fernet (60 ml, 40%)':[60,40],'Trago fuerte / cóctel (60 ml, 40%)':[60,40],'Shot (40 ml, 40%)':[40,40],'Champagne (120 ml, 12%)':[120,12],'Otro (editá ml y %)':[100,10]};
-function drinkPreset(){const v=DRINKS[$('#d_type').value];$('#d_ml').value=v[0];$('#d_abv').value=v[1];drinkCalc()}
+function drinkPreset(){
+  const v=$('#d_type').value;if(v==='new'){$('#d_name').value='';drinkCalc();return}
+  let ml,abv,n;if(v.startsWith('c:')){const c=(S.customDrinks||[]).find(x=>x.name===v.slice(2));if(!c)return;ml=c.ml;abv=c.abv;n=c.name}else{[ml,abv]=DRINKS[v];n=v.split(' (')[0]}
+  $('#d_name').value=n;$('#d_ml').value=ml;$('#d_abv').value=abv;drinkCalc();
+}
 function drinkCalc(){const g=Math.round((+$('#d_n').value||0)*(+$('#d_ml').value||0)*(+$('#d_abv').value||0)/100*0.789);$('#d_g').textContent=g;$('#d_u').textContent=(g/10).toFixed(1)}
-function openDrink(){open(drinkForm());drinkCalc()}
-function drinkForm(){
-  const f=Object.values(DRINKS)[0];
-  return `<h2 style="margin-top:0">Registrar alcohol {{wine}}</h2><label>Bebida</label><select id="d_type" onchange="drinkPreset()">${Object.keys(DRINKS).map(x=>opt(x,x,'')).join('')}</select>
-  <div class="grid3"><div><label>Cantidad</label><input id="d_n" type="number" value="1" min="1" oninput="drinkCalc()"></div><div><label>ml cada una</label><input id="d_ml" type="number" value="${f[0]}" oninput="drinkCalc()"></div><div><label>% alcohol</label><input id="d_abv" type="number" step="0.5" value="${f[1]}" oninput="drinkCalc()"></div></div>
+function openDrink(){tmp.editDrink=null;open(drinkForm());drinkCalc()}
+function drinkForm(e){
+  const ed=e||{},cd=S.customDrinks||[],first=Object.entries(DRINKS)[0];
+  const f=ed.id?[ed.ml,ed.abv]:first[1],nm=ed.id?ed.type:first[0].split(' (')[0];
+  const recent=S.drinks.slice().sort((a,b)=>(b.d+b.id).localeCompare(a.d+a.id)).slice(0,12);
+  return `<h2 style="margin-top:0">${ed.id?'Editar bebida':'Registrar alcohol'} {{wine}}</h2>
+  <label>Elegí una bebida</label><select id="d_type" onchange="drinkPreset()">${ed.id?'<option value="new">Personalizada</option>':''}${Object.keys(DRINKS).map(x=>opt(x,x,'')).join('')}${cd.map(x=>`<option value="c:${esc(x.name)}">${esc(x.name)} (${x.ml} ml, ${x.abv}%)</option>`).join('')}${ed.id?'':'<option value="new">+ Crear bebida nueva</option>'}</select>
+  <div class="grid2"><div><label>Nombre</label><input id="d_name" value="${esc(nm)}" placeholder="Ej: Gin tonic"></div><div><label>Fecha</label><input id="d_date" type="date" value="${ed.id?ed.d:today()}" max="${today()}"></div></div>
+  <div class="grid3"><div><label>Cantidad</label><input id="d_n" type="number" value="${ed.id?ed.n:1}" min="1" oninput="drinkCalc()"></div><div><label>ml cada una</label><input id="d_ml" type="number" value="${f[0]}" oninput="drinkCalc()"></div><div><label>% alcohol</label><input id="d_abv" type="number" step="0.5" value="${f[1]}" oninput="drinkCalc()"></div></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="d_save" style="width:auto;min-height:0"> Guardar como bebida propia para usarla siempre</label>
   <div class="card" style="background:var(--card2)">Alcohol puro: <b id="d_g">0</b> g · <b id="d_u">0</b> tragos estándar (10 g c/u)</div>
-  <div class="row"><button data-act="saveDrink">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>
-  <h3 style="margin-top:16px">Hoy · ${gramsOn(today())} g</h3>${S.drinks.filter(x=>x.d===today()).map(x=>`<div class="row sb"><span>${esc(x.type)} × ${x.n} · ${gramsOf(x)} g</span><button class="sec sm" style="flex:none" data-act="delDrink" data-id="${x.id}">{{x}}</button></div>`).join('')||'<div class="mu">Nada registrado. ¡Bien!</div>'}`;
+  <div class="row"><button data-act="saveDrink">${ed.id?'Guardar cambios':'Guardar'}</button><button class="sec" data-act="close">Cancelar</button></div>
+  ${cd.length?`<h3 style="margin-top:16px">Mis bebidas</h3>${cd.map(x=>`<div class="row sb" style="padding:4px 0"><span>${esc(x.name)} <span class="mu">${x.ml} ml · ${x.abv}%</span></span><button class="sec sm" style="flex:none" data-act="delCustomDrink" data-n="${esc(x.name)}">{{x}}</button></div>`).join('')}`:''}
+  <h3 style="margin-top:16px">Registrados · hoy ${gramsOn(today())} g</h3>${recent.map(x=>`<div class="row sb" style="padding:4px 0"><span>${x.d===today()?'Hoy':dayName(x.d)} · ${esc(x.type)} × ${x.n} <span class="mu">${gramsOf(x)} g</span></span><div class="row" style="flex:none;gap:6px"><button class="sec sm" style="flex:none" data-act="editDrink" data-id="${x.id}" aria-label="Editar">{{pencil}}</button><button class="sec sm" style="flex:none" data-act="delDrink" data-id="${x.id}">{{x}}</button></div></div>`).join('')||'<div class="mu">Nada registrado. ¡Bien!</div>'}`;
 }
 function wellForm(){
   const w=well(today())||{};tmp.w={sleepQ:w.sleepQ||3,stress:w.stress||3};
@@ -1007,7 +1026,7 @@ function summaryForm(w){
 }
 function sessionForm(){
   const s=tmp.session,rd=tmp.restDur||90;
-  return `<h2 style="margin-top:0">${esc(s.name||'Entreno libre')}</h2>
+  return `<h2 style="margin-top:0">${s.wid?'Editar entreno':esc(s.name||'Entreno libre')}</h2>
   <div style="position:sticky;top:-20px;z-index:3;background:var(--card);padding:8px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)"><div class="row sb" style="margin-bottom:8px"><span class="eyebrow">{{timer}} Descanso</span><b id="rt" style="font-size:22px;font-variant-numeric:tabular-nums">${rtText()}</b></div>
    <div class="row" style="gap:6px">${[45,60,90,120,180].map(v=>`<button class="sec sm ${v===rd?'on':''}" data-act="restGo" data-s="${v}">${v<120?v+'s':v/60+'m'}</button>`).join('')}<button class="sec sm" data-act="restStop">{{x}}</button></div>
    <div class="mu" style="margin-top:6px">Arranca solo al cargar las repeticiones de una serie.</div></div>
@@ -1019,7 +1038,7 @@ function sessionForm(){
    ${e.sets.map((st,j)=>`<div class="set"><span class="mu">${j+1}</span><input type="number" step="0.5" placeholder="kg" value="${st.kg}" data-s="kg" data-i="${i}" data-j="${j}"><input type="number" placeholder="reps" value="${st.reps}" data-s="reps" data-i="${i}" data-j="${j}"></div>`).join('')}
    <button class="sec sm" data-act="addSet" data-i="${i}">+ serie</button></div>`}).join('')}
   <button class="sec" style="width:100%" data-act="addEx">+ Agregar ejercicio</button>
-  <div class="row" style="margin-top:14px"><button data-act="saveSession">{{circle-check}} Terminar entreno</button><button class="sec" data-act="close">Cancelar</button></div>`;
+  <div class="row" style="margin-top:14px"><button data-act="saveSession">{{circle-check}} ${s.wid?'Guardar cambios':'Terminar entreno'}</button><button class="sec" data-act="close">Cancelar</button></div>`;
 }
 
 /* ============ Render ============ */
@@ -1126,8 +1145,8 @@ const A={
   addEx:()=>{const n=prompt('Nombre del ejercicio:');if(!n)return;tmp.session.exercises.push({name:n.trim(),sets:[{kg:'',reps:''},{kg:'',reps:''},{kg:'',reps:''}]});open(sessionForm())},
   saveSession:async()=>{
     const s=tmp.session,ex=s.exercises.map(e=>({name:e.name,sets:e.sets.filter(x=>x.reps!==''&&x.reps!=null).map(x=>({kg:+x.kg||0,reps:+x.reps}))})).filter(e=>e.sets.length);
-    const D=(s.d&&s.d<=today())?s.d:today(),old=S.workouts.find(w=>w.d===D&&w.went);
-    S.workouts=S.workouts.filter(w=>w.d!==D);
+    const D=(s.d&&s.d<=today())?s.d:today(),old=(s.wid&&S.workouts.find(w=>w.id===s.wid))||S.workouts.find(w=>w.d===D&&w.went);
+    S.workouts=S.workouts.filter(w=>w.d!==D&&w.id!==s.wid);
     const prs=[];ex.forEach(e=>{const pb=bestSet(e.name,null,D);if(!pb)return;let top=null;e.sets.forEach(x=>{const v=e1rm(x.kg,x.reps);if(v>pb.e+.01&&(!top||v>top.e))top={kg:x.kg,reps:x.reps,e:v}});if(top)prs.push({name:e.name,kg:top.kg,reps:top.reps})});
     const w={...(old||{}),id:uid(),d:D,went:true,name:s.name,exercises:ex,prs};S.workouts.push(w);S.workouts.sort((a,b)=>a.d.localeCompare(b.d));tmp.rest=null;await save();open(summaryForm(w));
   },
@@ -1177,6 +1196,7 @@ const A={
   cmpPose:d=>{tmp.cmp={pose:d.p};open(photosForm())},
   restGo:d=>restGo(+d.s),
   restStop:()=>{tmp.rest=null;rtTick();const el=$('#rt');if(el)el.textContent='—'},
+  editWork:d=>{const w=S.workouts.find(x=>x.id===d.id);if(!w)return;tmp.rest=null;tmp.session={wid:w.id,d:w.d,name:w.name||'',exercises:(w.exercises||[]).map(e=>({name:e.name,tgt:'',sets:e.sets.map(x=>({kg:String(x.kg),reps:String(x.reps)}))}))};open(sessionForm())},
   delWork:async d=>{if(!confirm('¿Borrar este entreno?'))return;S.workouts=S.workouts.filter(w=>w.id!==d.id);await save();render()},
   report:async()=>{
     const b=$('#repBtn');if(b){b.disabled=true;b.textContent='Analizando tu semana...'}
@@ -1219,12 +1239,26 @@ const A={
     days.forEach((d,i)=>{if(d<t)return;if(pat.includes(i)){const r=S.routine[k%S.routine.length];k++;S.plan[d]={name:r.name,exercises:cloneEx(r.exercises)}}else S.plan[d]={rest:true}});
     await save();render();
   },
-  fluids:()=>open(fluidsForm()),
+  fluids:()=>{tmp.editFluid=null;tmp.selFluid=null;open(fluidsForm())},
   addFluid:async d=>{pushFluid(d.t,+d.ml);await save();if(modal)open(fluidsForm());else render()},
-  addFluidCustom:async()=>{const ml=+val('f_ml');if(!ml||ml<10)return;pushFluid(val('f_type'),ml);await save();open(fluidsForm())},
-  delFluid:async d=>{S.fluids=S.fluids.filter(x=>x.id!==d.id);await save();open(fluidsForm())},
+  addFluidCustom:async()=>{const ml=+val('f_ml');if(!ml||ml<10)return;let d=val('f_date')||today();if(d>today())d=today();const ex=tmp.editFluid&&S.fluids.find(x=>x.id===tmp.editFluid);if(ex){ex.type=val('f_type');ex.ml=ml;ex.d=d}else pushFluid(val('f_type'),ml,d);tmp.editFluid=null;tmp.selFluid=null;await save();open(fluidsForm())},
+  editFluid:d=>{tmp.editFluid=d.id;open(fluidsForm())},
+  fluidNew:async()=>{const name=val('n_name').trim();if(!name){alert('Poné el nombre de la bebida');return}if(FLUIDS[name]){alert('Ya existe una bebida con ese nombre');return}
+    S.customFluids=(S.customFluids||[]).filter(x=>x.name!==name).concat({name,ml:+val('n_ml')||250,caf:+val('n_caf')||0,sug:+val('n_sug')||0,w:$('#n_w').checked?1:0});tmp.selFluid=name;tmp.editFluid=null;await save();open(fluidsForm())},
+  fluidDelCustom:async d=>{S.customFluids=(S.customFluids||[]).filter(x=>x.name!==d.n);await save();open(fluidsForm())},
+  delFluid:async d=>{S.fluids=S.fluids.filter(x=>x.id!==d.id);if(tmp.editFluid===d.id)tmp.editFluid=null;await save();open(fluidsForm())},
   addDrink:()=>openDrink(),
-  saveDrink:async()=>{const n=Math.max(1,+val('d_n')||1),ml=+val('d_ml')||0,abv=+val('d_abv')||0;S.drinks.push({id:uid(),d:today(),type:val('d_type').split(' (')[0],n,ml,abv,g:Math.round(n*ml*abv/100*0.789)});await save();close()},
+  saveDrink:async()=>{
+    const name=val('d_name').trim(),n=Math.max(1,+val('d_n')||1),ml=+val('d_ml')||0,abv=+val('d_abv')||0;
+    if(!name){alert('Poné el nombre de la bebida');return}if(!ml){alert('Poné cuántos ml tiene');return}
+    let dt=val('d_date')||today();if(dt>today())dt=today();
+    const o={d:dt,type:name,n,ml,abv,g:Math.round(n*ml*abv/100*0.789)},ex=tmp.editDrink&&S.drinks.find(x=>x.id===tmp.editDrink);
+    if(ex)Object.assign(ex,o);else S.drinks.push({id:uid(),...o});
+    if($('#d_save')&&$('#d_save').checked){S.customDrinks=(S.customDrinks||[]).filter(x=>x.name!==name).concat({name,ml,abv})}
+    tmp.editDrink=null;await save();close();
+  },
+  editDrink:d=>{const x=S.drinks.find(y=>y.id===d.id);if(!x)return;tmp.editDrink=x.id;open(drinkForm(x));drinkCalc()},
+  delCustomDrink:async d=>{S.customDrinks=(S.customDrinks||[]).filter(x=>x.name!==d.n);await save();open(drinkForm());drinkCalc()},
   delDrink:async d=>{S.drinks=S.drinks.filter(x=>x.id!==d.id);await save();openDrink()},
   addWeight:async()=>{const v=+val('newW');if(!v)return;S.weights=S.weights.filter(w=>w.d!==today()).concat({d:today(),kg:v});await save();render()},
   send:async()=>{
@@ -1261,8 +1295,14 @@ document.addEventListener('visibilitychange',async()=>{
   try{const{data}=await sb.from('user_data').select('data,updated_at').eq('user_id',USER.id).maybeSingle();
     if(data&&Date.parse(data.updated_at)>(S._ts||0)+1000){S=Object.assign(blank(),data.data);S._ts=Date.parse(data.updated_at);await DB.set(KEY,S);render()}}catch(e){}
 });
+const offBar=()=>{let b=document.getElementById('offb');if(!b){b=document.createElement('div');b.id='offb';b.textContent='Sin conexión · tus datos se guardan en el celular y se suben al volver';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:50;background:#2a2112;color:#f5c451;border:1px solid #5a4516;border-radius:99px;padding:6px 14px;font-size:12px;max-width:92vw;text-align:center';document.body.appendChild(b)}b.style.display=navigator.onLine?'none':'block'};
+window.addEventListener('offline',offBar);window.addEventListener('online',()=>{offBar();if(CLOUD&&USER&&S)queuePush()});
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{
-  if(CLOUD){sb=supabase.createClient(CFG.url,CFG.key);const{data}=await sb.auth.getSession();USER=data.session?data.session.user:null;guest=!!(await DB.get('guest'))}
+  offBar();
+  if(CLOUD){sb=supabase.createClient(CFG.url,CFG.key);let ss=null;try{ss=(await sb.auth.getSession()).data.session}catch(e){}USER=ss?ss.user:null;
+    if(!USER&&!navigator.onLine){try{const st=JSON.parse(localStorage.getItem('sb-'+CFG.url.split('//')[1].split('.')[0]+'-auth-token')||'null');if(st&&st.user)USER=st.user}catch(e){}}
+    guest=!!(await DB.get('guest'))}
   await boot();
 })();
 </script>
