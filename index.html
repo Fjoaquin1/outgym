@@ -668,7 +668,7 @@ function vComida(){
   const rk=foodRank(),best=[...rk].sort((a,b)=>b.avg-a.avg).filter(f=>f.avg>=6).slice(0,5),worst=[...rk].sort((a,b)=>a.avg-b.avg).filter(f=>f.avg<5.5).slice(0,5);
   const row=m=>`<div class="card meal">${m.photo?`<img src="${m.photo}">`:'<div style="width:56px;height:56px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:26px">{{utensils}}</div>'}
    <div style="flex:1"><b>${esc(m.name)}</b> ${m.feel==='good'?'{{smile}}':m.feel==='bad'?'{{frown}}':''}<div class="mu">${m.t||''} · ${Math.round(m.kcal||0)} kcal · P${Math.round(m.p||0)} C${Math.round(m.c||0)} G${Math.round(m.f||0)}</div>${m.note?`<div class="mu">${esc(m.note)}</div>`:''}</div>
-   <div class="score" style="background:${scoreCol(m.score)}">${m.score}</div><div style="display:grid;gap:6px;flex:none"><button class="sec sm" style="color:${(S.favs||[]).some(f=>f.name.toLowerCase()===m.name.toLowerCase())?'var(--warn)':'var(--mu)'}" data-act="favMeal" data-id="${m.id}" aria-label="Favorita">{{star}}</button><button class="sec sm" data-act="delMeal" data-id="${m.id}">{{x}}</button></div></div>`;
+   <div class="score" style="background:${scoreCol(m.score)}">${m.score}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none"><button class="sec sm" data-act="editMeal" data-id="${m.id}" aria-label="Editar">{{pencil}}</button><button class="sec sm" style="color:${(S.favs||[]).some(f=>f.name.toLowerCase()===m.name.toLowerCase())?'var(--warn)':'var(--mu)'}" data-act="favMeal" data-id="${m.id}" aria-label="Favorita">{{star}}</button><button class="sec sm" data-act="delMeal" data-id="${m.id}">{{x}}</button></div></div>`;
   const rrow=(f,i)=>`<div class="row sb" style="padding:4px 0"><span>${i+1}. ${esc(f.name)}</span><span class="mu" style="flex:none">${f.n}× · ${f.good?'{{smile}}'+f.good:''} ${f.bad?'{{frown}}'+f.bad:''}</span></div>`;
   return `<h1>Comida</h1><div class="mu">Meta: ${tg.kcal} kcal · ${tg.prot} g proteína</div>
   <button style="width:100%;margin:10px 0" data-act="addMeal">{{camera}} Agregar comida</button>
@@ -939,16 +939,17 @@ ${keyBlock(p,first)}
   <div class="row" style="margin-top:14px"><button data-act="saveProfile" data-first="${first?1:0}">Guardar</button>${first?'':'<button class="sec" data-act="close">Cerrar</button>'}</div>
   ${first?'':`<h3 style="margin-top:18px">Copia de seguridad</h3><div class="mu" style="margin-bottom:8px">Incluye todos tus datos y tus fotos de progreso. No incluye tu API key.</div><div class="row"><button class="sec" data-act="export">{{download}} Exportar datos</button><label class="btn sec" style="margin:0;color:var(--tx)">{{upload}} Importar<input type="file" accept=".json" id="imp" class="hide"></label></div>`}`;
 }
-function mealForm(){
-  return `<h2 style="margin-top:0">Agregar comida</h2>
-  <label class="btn sec" style="display:block;color:var(--tx)">{{camera}} Sacar / elegir foto<input type="file" accept="image/*" id="mealPhoto" class="hide"></label><img id="mealPrev" class="photo hide">
+function mealForm(m){
+  const e=m||{},ed=!!m;
+  return `<h2 style="margin-top:0">${ed?'Editar comida':'Agregar comida'}</h2>
+  <label class="btn sec" style="display:block;color:var(--tx)">{{camera}} Sacar / elegir foto<input type="file" accept="image/*" id="mealPhoto" class="hide"></label><img id="mealPrev" class="photo ${ed&&e.photo?'':'hide'}" ${ed&&e.photo?`src="${e.photo}"`:''}>
   ${hasAI()?'<button class="sec" style="width:100%;margin-top:8px" data-act="aiMeal" id="aiBtn">{{sparkles}} Analizar foto con IA</button>':''}
-  <div class="grid2"><div><label>Fecha</label><input id="m_date" type="date" value="${today()}" max="${today()}"></div><div><label>Hora</label><input id="m_time" type="time" value="${new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hour12:false})}"></div></div><div class="mu" id="m_exif">¿Es de otro día? Cambiá la fecha. Si la foto la tiene guardada, se completa sola.</div>
-  <label>¿Qué comiste?</label><input id="m_name" placeholder="Ej: milanesa con puré">
-  <div class="grid2"><div><label>Calorías</label><input id="m_kcal" type="number"></div><div><label>Proteína (g)</label><input id="m_p" type="number"></div><div><label>Carbos (g)</label><input id="m_c" type="number"></div><div><label>Grasas (g)</label><input id="m_f" type="number"></div></div>
-  <label>Puntaje saludable: <b id="sv">6</b>/10</label><input id="m_score" type="range" min="1" max="10" value="6" oninput="sv.textContent=this.value">
-  <label>¿Cómo te cayó?</label><div class="seg" id="feel"><button class="sec" data-act="feel" data-v="good">{{smile}} Bien</button><button class="sec on" data-act="feel" data-v="">{{meh}} Normal</button><button class="sec" data-act="feel" data-v="bad">{{frown}} Mal</button></div>
-  <label>Nota</label><input id="m_note" placeholder="hinchazón, energía, sueño...">
+  <div class="grid2"><div><label>Fecha</label><input id="m_date" type="date" value="${ed?e.d:today()}" max="${today()}"></div><div><label>Hora</label><input id="m_time" type="time" value="${ed?(e.t||''):new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hour12:false})}"></div></div><div class="mu" id="m_exif">¿Es de otro día? Cambiá la fecha. Si la foto la tiene guardada, se completa sola.</div>
+  <label>¿Qué comiste?</label><input id="m_name" placeholder="Ej: milanesa con puré" value="${esc(e.name||'')}">
+  <div class="grid2"><div><label>Calorías</label><input id="m_kcal" type="number" value="${ed?(e.kcal||0):''}"></div><div><label>Proteína (g)</label><input id="m_p" type="number" value="${ed?(e.p||0):''}"></div><div><label>Carbos (g)</label><input id="m_c" type="number" value="${ed?(e.c||0):''}"></div><div><label>Grasas (g)</label><input id="m_f" type="number" value="${ed?(e.f||0):''}"></div></div>
+  <label>Puntaje saludable: <b id="sv">${ed?e.score:6}</b>/10</label><input id="m_score" type="range" min="1" max="10" value="${ed?e.score:6}" oninput="sv.textContent=this.value">
+  <label>¿Cómo te cayó?</label><div class="seg" id="feel"><button class="sec ${e.feel==='good'?'on':''}" data-act="feel" data-v="good">{{smile}} Bien</button><button class="sec ${!e.feel?'on':''}" data-act="feel" data-v="">{{meh}} Normal</button><button class="sec ${e.feel==='bad'?'on':''}" data-act="feel" data-v="bad">{{frown}} Mal</button></div>
+  <label>Nota</label><input id="m_note" placeholder="hinchazón, energía, sueño..." value="${esc(e.note||'')}">
   <div class="row" style="margin-top:14px"><button data-act="saveMeal">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
 }
 function machineForm(){
@@ -1083,11 +1084,13 @@ const A={
   },
   startSession:d=>startSession(d.i),
   feel:(d,b)=>{tmp.feel=d.v;[...$('#feel').children].forEach(x=>x.classList.toggle('on',x===b))},
-  addMeal:()=>{tmp.feel='';tmp.photo=null;open(mealForm())},
+  addMeal:()=>{tmp.feel='';tmp.photo=null;tmp.editId=null;open(mealForm())},
+  editMeal:d=>{const m=S.meals.find(x=>x.id===d.id);if(!m)return;tmp.feel=m.feel||'';tmp.photo=m.photo||null;tmp.editId=m.id;open(mealForm(m))},
   saveMeal:async()=>{
     const name=val('m_name').trim();if(!name){alert('Poné qué comiste');return}
     let dt=val('m_date')||today();if(dt>today())dt=today();const tm=val('m_time')||new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hour12:false});
-    S.meals.push({id:uid(),d:dt,t:tm,name,kcal:+val('m_kcal')||0,p:+val('m_p')||0,c:+val('m_c')||0,f:+val('m_f')||0,score:+val('m_score'),feel:tmp.feel||'',note:val('m_note'),photo:tmp.photo||null});
+    const o={d:dt,t:tm,name,kcal:+val('m_kcal')||0,p:+val('m_p')||0,c:+val('m_c')||0,f:+val('m_f')||0,score:+val('m_score'),feel:tmp.feel||'',note:val('m_note'),photo:tmp.photo||null},ex=tmp.editId&&S.meals.find(x=>x.id===tmp.editId);
+    if(ex)Object.assign(ex,o);else S.meals.push({id:uid(),...o});tmp.editId=null;
     await save();close();
   },
   delMeal:async d=>{if(!confirm('¿Borrar esta comida?'))return;S.meals=S.meals.filter(m=>m.id!==d.id);await save();render()},
