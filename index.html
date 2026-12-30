@@ -371,9 +371,9 @@ function buildRoutine(){
 }
 function nextRoutineDay(){if(!S.routine.length)return null;const n=S.workouts.filter(w=>w.went&&w.exercises&&w.exercises.length).length;return S.routine[n%S.routine.length]}
 const e1rm=(kg,r)=>kg>0&&r>0?kg*(1+Math.min(r,30)/30):0;
-function bestSet(name,skip){
+function bestSet(name,skip,before){
   let b=null;
-  S.workouts.forEach(w=>{if(w===skip)return;(w.exercises||[]).forEach(e=>{if(e.name.toLowerCase()!==name.toLowerCase())return;e.sets.forEach(x=>{const v=e1rm(x.kg,x.reps);if(v>0&&(!b||v>b.e))b={kg:x.kg,reps:x.reps,e:v}})})});
+  S.workouts.forEach(w=>{if(w===skip||(before&&w.d>=before))return;(w.exercises||[]).forEach(e=>{if(e.name.toLowerCase()!==name.toLowerCase())return;e.sets.forEach(x=>{const v=e1rm(x.kg,x.reps);if(v>0&&(!b||v>b.e))b={kg:x.kg,reps:x.reps,e:v}})})});
   return b;
 }
 const wkCount=w0=>new Set(S.workouts.filter(w=>w.went&&weekStart(w.d)===w0).map(w=>w.d)).size;
@@ -594,6 +594,7 @@ function planForm(d){
   <h3>Elegí una opción</h3><div style="display:grid;gap:8px;margin-top:10px">
   ${S.routine.map((r,i)=>`<button class="sec" style="justify-content:flex-start" data-act="planSet" data-d="${d}" data-i="${i}">{{dumbbell}}${esc(r.name)}<span class="mu" style="margin-left:auto">${r.exercises.length} ej.</span></button>`).join('')}
   <button class="sec" style="justify-content:flex-start" data-act="planCustom" data-d="${d}">{{pencil}}${p&&!p.rest?'Editar este entrenamiento':'Armar uno a mi gusto'}</button>
+  ${d<=today()?`<button class="sec" style="justify-content:flex-start" data-act="planLog" data-d="${d}">{{circle-check}}Registrar lo que entrené este día</button>`:''}
   <button class="sec" style="justify-content:flex-start" data-act="planRest" data-d="${d}">{{moon}}Día de descanso</button>
   ${p?`<button class="bad" data-act="planClear" data-d="${d}">Quitar del plan</button>`:''}</div>
   <button class="sec" style="width:100%;margin-top:16px" data-act="close">Cerrar</button>`;
@@ -615,7 +616,7 @@ function edForm(){
 }
 const edClean=()=>tmp.ed.exercises.filter(x=>x.name.trim()).map(x=>({name:x.name.trim(),sets:Math.max(1,+x.sets||1),reps:String(x.reps||'').trim()||'10'}));
 function vEntreno(){
-  const wk=S.workouts.filter(w=>w.went).slice(-8).reverse();
+  const wk=S.workouts.filter(w=>w.went).slice().sort((a,b)=>a.d.localeCompare(b.d)).slice(-8).reverse();
   return `<h1>Entreno</h1>
   <div style="margin-top:12px">${sugCard()}</div>
   ${planCard()}
@@ -790,6 +791,7 @@ function sessionForm(){
   <div style="position:sticky;top:-20px;z-index:3;background:var(--card);padding:8px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)"><div class="row sb" style="margin-bottom:8px"><span class="eyebrow">{{timer}} Descanso</span><b id="rt" style="font-size:22px;font-variant-numeric:tabular-nums">${rtText()}</b></div>
    <div class="row" style="gap:6px">${[45,60,90,120,180].map(v=>`<button class="sec sm ${v===rd?'on':''}" data-act="restGo" data-s="${v}">${v<120?v+'s':v/60+'m'}</button>`).join('')}<button class="sec sm" data-act="restStop">{{x}}</button></div>
    <div class="mu" style="margin-top:6px">Arranca solo al cargar las repeticiones de una serie.</div></div>
+  <div style="margin:8px 0"><label>Fecha del entreno</label><input id="s_date" type="date" value="${s.d||today()}" max="${today()}"><div class="mu">¿Te olvidaste de cargarlo? Elegí el día en que entrenaste.</div></div>
   ${s.exercises.map((e,i)=>{const ls=lastSets(e.name);return `<div class="card" style="background:var(--card2)"><div class="row sb"><b>${esc(e.name)}</b><button class="sec sm" style="flex:none" data-act="rmEx" data-i="${i}">{{x}}</button></div>
    ${e.tgt?`<div class="mu">Objetivo: ${esc(e.tgt)}</div>`:''}
    ${(()=>{const b=bestSet(e.name);return b?`<div class="mu">Récord: ${b.kg} kg × ${b.reps}</div>`:''})()}
@@ -836,8 +838,8 @@ async function exifDate(file){
   return null;
 }
 function resize(file,max=800){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(file)})}
-function startFrom(o){tmp.session={name:o.name||'',exercises:o.exercises.map(e=>({name:e.name,tgt:(e.sets&&e.reps)?e.sets+'×'+e.reps:'',sets:Array.from({length:+e.sets||3},()=>({kg:'',reps:''}))}))};open(sessionForm())}
-function startSession(i){if(i!==undefined&&i!=='free'&&S.routine[+i])return startFrom(S.routine[+i]);tmp.session={name:'',exercises:[]};open(sessionForm())}
+function startFrom(o,d){tmp.session={d:d||today(),name:o.name||'',exercises:o.exercises.map(e=>({name:e.name,tgt:(e.sets&&e.reps)?e.sets+'×'+e.reps:'',sets:Array.from({length:+e.sets||3},()=>({kg:'',reps:''}))}))};open(sessionForm())}
+function startSession(i,d){if(i!==undefined&&i!=='free'&&S.routine[+i])return startFrom(S.routine[+i],d);tmp.session={d:d||today(),name:'',exercises:[]};open(sessionForm())}
 
 /* ============ Acciones ============ */
 const A={
@@ -902,9 +904,10 @@ const A={
   addEx:()=>{const n=prompt('Nombre del ejercicio:');if(!n)return;tmp.session.exercises.push({name:n.trim(),sets:[{kg:'',reps:''},{kg:'',reps:''},{kg:'',reps:''}]});open(sessionForm())},
   saveSession:async()=>{
     const s=tmp.session,ex=s.exercises.map(e=>({name:e.name,sets:e.sets.filter(x=>x.reps!==''&&x.reps!=null).map(x=>({kg:+x.kg||0,reps:+x.reps}))})).filter(e=>e.sets.length);
-    S.workouts=S.workouts.filter(w=>w.d!==today());
-    const prs=[];ex.forEach(e=>{const pb=bestSet(e.name);if(!pb)return;let top=null;e.sets.forEach(x=>{const v=e1rm(x.kg,x.reps);if(v>pb.e+.01&&(!top||v>top.e))top={kg:x.kg,reps:x.reps,e:v}});if(top)prs.push({name:e.name,kg:top.kg,reps:top.reps})});
-    const w={id:uid(),d:today(),went:true,name:s.name,exercises:ex,prs};S.workouts.push(w);tmp.rest=null;await save();open(summaryForm(w));
+    const D=(s.d&&s.d<=today())?s.d:today(),old=S.workouts.find(w=>w.d===D&&w.went);
+    S.workouts=S.workouts.filter(w=>w.d!==D);
+    const prs=[];ex.forEach(e=>{const pb=bestSet(e.name,null,D);if(!pb)return;let top=null;e.sets.forEach(x=>{const v=e1rm(x.kg,x.reps);if(v>pb.e+.01&&(!top||v>top.e))top={kg:x.kg,reps:x.reps,e:v}});if(top)prs.push({name:e.name,kg:top.kg,reps:top.reps})});
+    const w={...(old||{}),id:uid(),d:D,went:true,name:s.name,exercises:ex,prs};S.workouts.push(w);S.workouts.sort((a,b)=>a.d.localeCompare(b.d));tmp.rest=null;await save();open(summaryForm(w));
   },
   restGo:d=>restGo(+d.s),
   restStop:()=>{tmp.rest=null;rtTick();const el=$('#rt');if(el)el.textContent='—'},
@@ -939,6 +942,7 @@ const A={
   planDay:d=>open(planForm(d.d)),
   planSet:async d=>{const r=S.routine[+d.i];S.plan=S.plan||{};S.plan[d.d]={name:r.name,exercises:cloneEx(r.exercises)};await save();close()},
   planRest:async d=>{S.plan=S.plan||{};S.plan[d.d]={rest:true};await save();close()},
+  planLog:d=>{const p=S.plan&&S.plan[d.d];if(p&&!p.rest&&p.exercises&&p.exercises.length)startFrom(p,d.d);else startSession('free',d.d)},
   planClear:async d=>{if(S.plan)delete S.plan[d.d];await save();close()},
   planCustom:d=>{const p=S.plan&&S.plan[d.d];tmp.ed=p&&!p.rest?{name:p.name,exercises:cloneEx(p.exercises),target:{type:'plan',date:d.d}}:{name:'',exercises:[{name:'',sets:3,reps:'10'}],target:{type:'plan',date:d.d}};open(edForm())},
   planAuto:async()=>{
@@ -973,6 +977,7 @@ document.addEventListener('input',e=>{
   if(t.id==='chatIn')tmp.draft=t.value;
   if(t.dataset.ed&&tmp.ed)tmp.ed.exercises[+t.dataset.i][t.dataset.ed]=t.dataset.ed==='sets'?(+t.value||1):t.value;
   if(t.id==='ed_name'&&tmp.ed)tmp.ed.name=t.value;
+  if(t.id==='s_date'&&tmp.session&&t.value)tmp.session.d=t.value;
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.s==='reps'&&t.value!==''&&tmp.session&&modal)restGo(tmp.restDur||90)});
 document.addEventListener('change',async e=>{
