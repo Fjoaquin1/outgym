@@ -162,7 +162,7 @@ async function boot(){
   else{KEY='state';S=Object.assign(blank(),await DB.get('state')||{})}
   render();
 }
-const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[],wellness:{},fluids:[],plan:{},reports:{}});
+const blank=()=>({profile:null,weights:[],workouts:[],meals:[],drinks:[],machines:[],routine:[],chat:[],wellness:{},fluids:[],plan:{},reports:{},body:[]});
 
 /* ============ Cálculos ============ */
 const P=()=>S.profile;
@@ -349,7 +349,7 @@ function context(){
   const p=P(),t=targets(),m=mood();
   const meals=S.meals.slice(-8).map(x=>`${x.d} ${x.name} (${x.kcal}kcal, score ${x.score}${x.feel?', '+x.feel:''})`).join('; ');
   const ws=S.workouts.filter(w=>w.went).slice(-6).map(w=>`${w.d} ${w.name||''}`).join('; ');
-  return `Usuario: ${p.name}, ${p.sex==='m'?'hombre':'mujer'}, ${p.age} años, ${p.height}cm, ${lastWeight()}kg, objetivo ${p.goal}, ${p.days} días/semana. Notas: ${p.notes||'-'}. Meta: ${t.kcal} kcal y ${t.prot}g proteína/día. Racha: ${streak()}. Ánimo avatar: ${m.m}. Alcohol última semana: ${drinksWeek()} tragos (${gramsWeek()} g de alcohol puro). ${wellTxt()} Máquinas del gym: ${S.machines.map(x=>x.name).join(', ')||'sin cargar'}. Últimas comidas: ${meals||'-'}. Últimos entrenos: ${ws||'-'}.`;
+  return `Usuario: ${p.name}, ${p.sex==='m'?'hombre':'mujer'}, ${p.age} años, ${p.height}cm, ${lastWeight()}kg, objetivo ${p.goal}, ${p.days} días/semana. Notas: ${p.notes||'-'}. Meta: ${t.kcal} kcal y ${t.prot}g proteína/día. Racha: ${streak()}. ${bodyTxt()} Ánimo avatar: ${m.m}. Alcohol última semana: ${drinksWeek()} tragos (${gramsWeek()} g de alcohol puro). ${wellTxt()} Máquinas del gym: ${S.machines.map(x=>x.name).join(', ')||'sin cargar'}. Últimas comidas: ${meals||'-'}. Últimos entrenos: ${ws||'-'}.`;
 }
 const SYS='Sos el entrenador personal y nutricionista del usuario dentro de su app Outgym. Hablás en español rioplatense, cercano, motivador y concreto. Das consejos prácticos y seguros; ante dolor o condiciones médicas recomendás consultar a un profesional.';
 
@@ -636,6 +636,91 @@ function vGym(){
   ${S.machines.length?'':'<div class="card mu">Todavía no cargaste máquinas.</div>'}`;
 }
 
+const BODY=[['cintura','Cintura'],['cadera','Cadera'],['pecho','Pecho'],['brazo','Brazo'],['muslo','Muslo'],['cuello','Cuello']];
+function fatPct(m){
+  const h=+P().height;if(!m||!m.cintura||!m.cuello||!h)return null;let v;
+  if(P().sex==='m'){if(m.cintura<=m.cuello)return null;v=495/(1.0324-0.19077*Math.log10(m.cintura-m.cuello)+0.15456*Math.log10(h))-450}
+  else{if(!m.cadera||m.cintura+m.cadera<=m.cuello)return null;v=495/(1.29579-0.35004*Math.log10(m.cintura+m.cadera-m.cuello)+0.221*Math.log10(h))-450}
+  return v>2&&v<60?Math.round(v*10)/10:null;
+}
+function fatLabel(v){const m=P().sex==='m';return m?(v<6?'esencial':v<14?'atlético':v<18?'fitness':v<25?'promedio':'alto'):(v<14?'esencial':v<21?'atlético':v<25?'fitness':v<32?'promedio':'alto')}
+const lastBody=k=>{const b=(S.body||[]).filter(x=>x[k]);return b.length?b[b.length-1][k]:''};
+function bodyTxt(){const b=(S.body||[]).slice(-1)[0];if(!b)return '';return `Medidas (${b.d}): ${BODY.filter(([k])=>b[k]).map(([k,n])=>n.toLowerCase()+' '+b[k]+' cm').join(', ')}${b.fat?`; grasa corporal estimada ${b.fat}%`:''}.`}
+const dd=d=>Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);
+function wSlope(){
+  const pts=S.weights.filter(x=>dd(x.d)>=-42);if(pts.length<3)return null;
+  const xs=pts.map(x=>dd(x.d)),ys=pts.map(x=>x.kg);if(Math.max(...xs)-Math.min(...xs)<7)return null;
+  const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;
+  const v=xs.reduce((a,x)=>a+(x-mx)*(x-mx),0);if(!v)return null;
+  return xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/v;
+}
+function weightCard(w){
+  const goal=+P().goalKg||0,cur=lastWeight(),sl=wSlope();
+  let chart='<div class="mu">Cargá al menos 2 pesajes para ver la curva.</div>';
+  if(w.length>=2){
+    const W=320,H=140,vs=w.map(p=>p.kg),ema=[vs[0]];for(let i=1;i<vs.length;i++)ema.push(ema[i-1]+.3*(vs[i]-ema[i-1]));
+    const all=vs.concat(goal?[goal]:[]),mn=Math.min(...all)-1,mx=Math.max(...all)+1,X=i=>10+i*(W-20)/(w.length-1),Y=v=>H-18-(v-mn)/(mx-mn)*(H-36);
+    chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%">${goal?`<line x1="10" x2="${W-10}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#5aa9ff" stroke-dasharray="4 4" opacity=".7"/><text x="${W-10}" y="${Y(goal)-4}" text-anchor="end" fill="#5aa9ff" font-size="10">meta ${goal} kg</text>`:''}
+     <polyline fill="none" stroke="var(--ac)" stroke-width="2" opacity=".45" points="${vs.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>${vs.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--ac)" opacity=".7"/>`).join('')}
+     <polyline fill="none" stroke="#f5c451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${ema.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>
+     <text x="10" y="12" fill="#8a97a6" font-size="11">${mx.toFixed(1)} kg</text><text x="10" y="${H-3}" fill="#8a97a6" font-size="11">${mn.toFixed(1)} kg</text></svg><div class="mu">Línea amarilla: tendencia (suaviza los vaivenes diarios).</div>`;
+  }
+  let txt='';
+  if(sl!=null){
+    const wk=sl*7,pctWk=Math.abs(wk)/cur*100;
+    txt=`Tendencia: ${wk>0?'+':''}${wk.toFixed(2)} kg por semana (últimas 6 semanas).`;
+    if(goal&&(goal-cur)*sl>0){const days=(goal-cur)/sl;if(days<=730)txt+=` A este ritmo llegás a ${goal} kg alrededor del ${addDays(today(),Math.round(days))} (en ~${Math.max(1,Math.round(days/7))} semanas).`}
+    else if(goal&&Math.abs(goal-cur)>0.3)txt+=` Vas en sentido contrario a tu meta de ${goal} kg: revisá calorías y constancia.`;
+    if(P().goal==='lose'&&pctWk>1)txt+=' Ritmo muy rápido: cuidá la proteína y el entreno para no perder músculo.';
+  }else txt='Con 3 pesajes en más de una semana te calculo la tendencia y cuándo llegás a tu meta.';
+  return `<div class="card"><h3>Peso</h3>${chart}<div class="mu" style="margin-top:6px">${txt}</div>
+   <div class="row" style="margin-top:10px"><input id="newW" type="number" step="0.1" placeholder="Peso hoy (kg)"><button data-act="addWeight" style="flex:none">Guardar</button></div>
+   <div class="row" style="margin-top:8px"><input id="goalKg" type="number" step="0.5" placeholder="Peso objetivo (kg)" value="${goal||''}"><button class="sec" data-act="saveGoal" style="flex:none">Fijar meta</button></div></div>`;
+}
+function bodyCard(){
+  const b=S.body||[],last=b[b.length-1],fat=last&&last.fat;
+  const delta=k=>{const a=b.filter(x=>x[k]);if(a.length<2)return '';const d=a[a.length-1][k]-a[a.length-2][k];return d?`<span class="mu" style="color:${d>0?'var(--warn)':'var(--ac)'}">${d>0?'+':''}${d.toFixed(1)}</span>`:''};
+  const series=k=>b.filter(x=>x[k]).map(x=>({kg:x[k]}));
+  return `<div class="card"><div class="eyebrow">Cuerpo</div>
+  ${fat?`<div class="row sb" style="margin:6px 0 2px;align-items:flex-end"><div><div class="big">${fat} %</div><div class="mu">grasa corporal estimada · ${fatLabel(fat)}</div></div></div>`:`<h3 style="margin:6px 0 4px">Medidas y % de grasa</h3><div class="mu">Cargá cintura y cuello${P().sex==='f'?' y cadera':''} y te estimo el porcentaje de grasa.</div>`}
+  ${last?`<div style="margin-top:10px">${BODY.filter(([k])=>last[k]).map(([k,n])=>`<div class="row sb" style="padding:4px 0"><span>${n}</span><span style="flex:none"><b>${last[k]} cm</b> ${delta(k)}</span></div>`).join('')}</div><div class="mu">Última medición: ${dayName(last.d)}</div>`:''}
+  ${series('cintura').length>=2?`<div style="margin-top:10px"><div class="mu">Cintura (cm)</div>${lineChart(series('cintura'),' cm')}</div>`:''}
+  ${b.filter(x=>x.fat).length>=2?`<div style="margin-top:6px"><div class="mu">% de grasa</div>${lineChart(b.filter(x=>x.fat).map(x=>({kg:x.fat})),' %')}</div>`:''}
+  <div class="row" style="margin-top:12px"><button data-act="body">{{plus}}Cargar medidas</button><button class="sec" data-act="photos">{{camera}}Fotos</button></div>
+  ${fat?'<div class="mu" style="margin-top:8px">Estimación con la fórmula de la Armada de EE.UU. (error de unos 3-4 puntos). Medí siempre en el mismo lugar y a la misma hora.</div>':''}</div>`;
+}
+function bodyForm(){
+  return `<h2 style="margin-top:0">Medidas corporales</h2><div class="mu">En centímetros. Dejá en blanco lo que no midas.</div>
+  <label>Fecha</label><input id="b_d" type="date" value="${today()}" max="${today()}">
+  <div class="grid2">${BODY.map(([k,n])=>`<div><label>${n}${k==='cadera'&&P().sex==='m'?' (opcional)':''}</label><input id="b_${k}" type="number" step="0.1" inputmode="decimal" value="${lastBody(k)}"></div>`).join('')}</div>
+  <div class="mu" style="margin-top:8px">Cintura: a la altura del ombligo. Cuello: debajo de la nuez. Cadera: en la parte más ancha. Brazo y muslo: en la parte más gruesa.</div>
+  <div class="row" style="margin-top:14px"><button data-act="saveBody">Guardar</button><button class="sec" data-act="close">Cancelar</button></div>`;
+}
+let PH=[],PHK=null;
+async function loadPhotos(){if(PHK!==KEY){PH=(await DB.get('photos:'+KEY))||[];PHK=KEY}}
+const savePH=()=>DB.set('photos:'+KEY,PH);
+function weightOn(d){const a=S.weights.filter(x=>x.d<=d);return a.length?a[a.length-1].kg:null}
+function cmpHTML(){
+  const c=tmp.cmp,l=PH.filter(x=>x.pose===c.pose).sort((a,b)=>a.d.localeCompare(b.d));
+  const sel=(id,v)=>`<select id="${id}">${l.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${x.d}</option>`).join('')}</select>`;
+  if(l.length<2)return `<div class="mu">Necesitás al menos 2 fotos de "${c.pose}" para compararlas.</div>`;
+  if(!l.find(x=>x.id===c.a))c.a=l[0].id;if(!l.find(x=>x.id===c.b))c.b=l[l.length-1].id;
+  const A_=l.find(x=>x.id===c.a),B_=l.find(x=>x.id===c.b),w1=weightOn(A_.d),w2=weightOn(B_.d),days=Math.abs(dd(B_.d)-dd(A_.d));
+  return `<div class="grid2"><div><label>Antes</label>${sel('c_a',c.a)}</div><div><label>Después</label>${sel('c_b',c.b)}</div></div>
+  <div class="grid2" style="margin-top:8px;gap:6px"><img src="${A_.img}" style="width:100%;border-radius:12px"><img src="${B_.img}" style="width:100%;border-radius:12px"></div>
+  <div class="mu" style="margin-top:6px">${days} días de diferencia${w1&&w2?` · ${w1} kg → ${w2} kg (${w2-w1>0?'+':''}${(w2-w1).toFixed(1)} kg)`:''}</div>`;
+}
+function photosForm(){
+  const poses=['Frente','Perfil','Espalda'],c=tmp.cmp=tmp.cmp||{pose:'Frente'};
+  const list=PH.slice().sort((a,b)=>b.d.localeCompare(a.d));
+  return `<h2 style="margin-top:0">Fotos de progreso</h2><div class="mu">Se guardan solo en este dispositivo: no se suben a la nube ni a la IA.</div>
+  <h3>Agregar</h3><div class="grid2"><div><label>Pose</label><select id="p_pose">${poses.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>Fecha</label><input id="p_date" type="date" value="${today()}" max="${today()}"></div></div>
+  <label class="btn sec" style="display:block;color:var(--tx);margin-top:10px">{{camera}} Sacar / elegir foto<input type="file" accept="image/*" id="progPhoto" class="hide"></label><img id="progPrev" class="photo hide">
+  <button style="width:100%;margin-top:10px" data-act="savePhoto">Guardar foto</button>
+  <h3>Comparar</h3><div class="chips" style="margin-bottom:10px">${poses.map(x=>`<button class="sec sm ${x===c.pose?'on':''}" data-act="cmpPose" data-p="${x}">${x}</button>`).join('')}</div><div id="cmpBox">${cmpHTML()}</div>
+  <h3>Todas (${list.length})</h3><div class="grid3" style="gap:8px">${list.map(x=>`<div style="position:relative"><img src="${x.img}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px"><div class="mu" style="font-size:11px;margin-top:2px">${x.d.slice(5)} · ${x.pose}</div><button class="sec sm" style="position:absolute;top:4px;right:4px;padding:4px 6px" data-act="delPhoto" data-id="${x.id}" aria-label="Borrar">{{x}}</button></div>`).join('')||'<div class="mu">Todavía no hay fotos.</div>'}</div>
+  <button class="sec" style="width:100%;margin-top:16px" data-act="close">Cerrar</button>`;
+}
 function lineChart(pts,unit){
   if(pts.length<2)return '<div class="mu">Cargá al menos 2 pesajes para ver la curva.</div>';
   const W=320,H=130,xs=pts.map((_,i)=>10+i*(W-20)/(pts.length-1)),vs=pts.map(p=>p.kg),mn=Math.min(...vs)-1,mx=Math.max(...vs)+1;
@@ -662,7 +747,8 @@ function vProgreso(){
   const bmiTxt=tg.bmi<18.5?'bajo peso':tg.bmi<25?'normal':tg.bmi<30?'sobrepeso':'obesidad';
   return `<h1>Progreso</h1>
   <div class="grid3"><div class="stat"><b>${lastWeight()} kg</b><span class="mu">peso</span></div><div class="stat"><b>${tg.bmi.toFixed(1)}</b><span class="mu">IMC · ${bmiTxt}</span></div><div class="stat"><b>${tg.tdee}</b><span class="mu">kcal mantenim.</span></div></div>
-  <div class="card"><h3>Peso</h3>${lineChart(w,' kg')}<div class="row" style="margin-top:8px"><input id="newW" type="number" step="0.1" placeholder="Peso hoy (kg)"><button data-act="addWeight" style="flex:none">Guardar</button></div></div>
+  ${weightCard(w)}
+  ${bodyCard()}
   <div class="card"><h3>Desarrollo muscular (series totales)</h3><div class="mu">Tu avatar marca más las zonas que más entrenás. Hace falta cargar series en el entreno.</div>${Object.entries(muscles()).sort((a,b)=>b[1].v-a[1].v).map(([k,o])=>`<div class="row sb" style="margin-top:6px"><span style="flex:0 0 80px">${k}</span><div class="bar" style="flex:1"><i style="width:${o.v*100}%"></i></div><span class="mu" style="flex:0 0 40px;text-align:right">${o.sets}</span></div>`).join('')}</div>
   <div class="card"><h3>Volumen semanal por músculo</h3><div class="mu">Referencia para crecer: 10 a 20 series por músculo por semana.</div>${Object.entries(musclesWeek()).map(([k,n])=>`<div class="row sb" style="margin-top:6px"><span style="flex:0 0 80px">${k}</span><div class="bar" style="flex:1"><i style="width:${clamp(n/20*100,0,100)}%;background:${n>=10?'var(--ac)':n>0?'var(--warn)':'var(--line)'}"></i></div><span class="mu" style="flex:0 0 52px;text-align:right">${n} ser.</span></div>`).join('')}
    <div class="mu" style="margin-top:8px">Volumen levantado esta semana: ${Math.round(volWeek(weekStart(today())))} kg</div>${deloadTip()?`<div class="tip" style="margin-top:10px">${esc(deloadTip())}</div>`:''}</div>
@@ -909,6 +995,19 @@ const A={
     const prs=[];ex.forEach(e=>{const pb=bestSet(e.name,null,D);if(!pb)return;let top=null;e.sets.forEach(x=>{const v=e1rm(x.kg,x.reps);if(v>pb.e+.01&&(!top||v>top.e))top={kg:x.kg,reps:x.reps,e:v}});if(top)prs.push({name:e.name,kg:top.kg,reps:top.reps})});
     const w={...(old||{}),id:uid(),d:D,went:true,name:s.name,exercises:ex,prs};S.workouts.push(w);S.workouts.sort((a,b)=>a.d.localeCompare(b.d));tmp.rest=null;await save();open(summaryForm(w));
   },
+  body:()=>open(bodyForm()),
+  saveBody:async()=>{
+    const e={id:uid(),d:val('b_d')||today()};if(e.d>today())e.d=today();
+    BODY.forEach(([k])=>{const v=+val('b_'+k);if(v>0)e[k]=v});
+    if(Object.keys(e).length<3){alert('Cargá al menos una medida');return}
+    const f=fatPct(Object.assign({},...BODY.map(([k])=>({[k]:lastBody(k)})),e));if(f)e.fat=f;
+    S.body=(S.body||[]).filter(x=>x.d!==e.d).concat(e).sort((a,b)=>a.d.localeCompare(b.d));await save();close();
+  },
+  saveGoal:async()=>{const v=+val('goalKg');S.profile.goalKg=v>0?v:0;await save();render()},
+  photos:async()=>{await loadPhotos();tmp.pimg=null;open(photosForm())},
+  savePhoto:async()=>{if(!tmp.pimg){alert('Elegí una foto primero');return}let d=val('p_date')||today();if(d>today())d=today();PH.push({id:uid(),d,pose:val('p_pose'),img:tmp.pimg});await savePH();tmp.pimg=null;open(photosForm())},
+  delPhoto:async d=>{if(!confirm('¿Borrar esta foto?'))return;PH=PH.filter(x=>x.id!==d.id);await savePH();open(photosForm())},
+  cmpPose:d=>{tmp.cmp={pose:d.p};open(photosForm())},
   restGo:d=>restGo(+d.s),
   restStop:()=>{tmp.rest=null;rtTick();const el=$('#rt');if(el)el.textContent='—'},
   delWork:async d=>{if(!confirm('¿Borrar este entreno?'))return;S.workouts=S.workouts.filter(w=>w.id!==d.id);await save();render()},
@@ -982,6 +1081,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.s==='reps'&&t.value!==''&&tmp.session&&modal)restGo(tmp.restDur||90)});
 document.addEventListener('change',async e=>{
   const t=e.target,f=t.files&&t.files[0];
+  if(t.id==='progPhoto'&&f){tmp.pimg=await resize(f,700);const im=$('#progPrev');im.src=tmp.pimg;im.classList.remove('hide');const ex=await exifDate(f);if(ex&&ex.date<=today())$('#p_date').value=ex.date}
+  if((t.id==='c_a'||t.id==='c_b')&&tmp.cmp){tmp.cmp[t.id==='c_a'?'a':'b']=t.value;$('#cmpBox').innerHTML=cmpHTML()}
   if((t.id==='mealPhoto'||t.id==='machPhoto')&&f){tmp.photo=await resize(f);const im=$(t.id==='mealPhoto'?'#mealPrev':'#machPrev');im.src=tmp.photo;im.classList.remove('hide');
     if(t.id==='mealPhoto'){const ex=await exifDate(f);if(ex&&ex.date<=today()&&$('#m_date')){$('#m_date').value=ex.date;$('#m_time').value=ex.time;const n=$('#m_exif');if(n)n.textContent='Fecha y hora tomadas de la foto. Podés cambiarlas.'}}}
   if(t.id==='imp'&&f){try{const d=JSON.parse(await f.text());if(!d.profile)throw 0;if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){S=d;await save();modal=null;render()}}catch{alert('Archivo inválido')}}
