@@ -113,6 +113,7 @@ const dayName=s=>new Date(s+'T12:00').toLocaleDateString('es',{weekday:'short',d
 
 const IC={"triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>", "chart-line": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/> <path d=\"m19 9-5 5-4-4-3 3\"/>", "wine": "<path d=\"M8 22h8\"/> <path d=\"M7 10h10\"/> <path d=\"M12 15v7\"/> <path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5\"/>", "beef": "<path d=\"M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3\"/> <path d=\"m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5\"/> <circle cx=\"12.5\" cy=\"8.5\" r=\"2.5\"/>", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "bed": "<path d=\"M2 4v16\"/> <path d=\"M2 8h18a2 2 0 0 1 2 2v10\"/> <path d=\"M2 17h20\"/> <path d=\"M6 8v9\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/> <circle cx=\"12\" cy=\"7\" r=\"4\"/>", "cloud-check": "<path d=\"m17 15-5.5 5.5L9 18\"/> <path d=\"M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327\"/>", "clipboard-paste": "<path d=\"M12 14h8\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v2.37\"/> <path d=\"m17 17 3-3-3-3\"/> <path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>", "brain": "<path d=\"M12 18V5\"/> <path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/> <path d=\"M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294\"/> <path d=\"M17.996 5.125a4 4 0 0 1 2.526 5.77\"/> <path d=\"M18 18a4 4 0 0 0 2-7.465\"/> <path d=\"M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517\"/> <path d=\"M6 18a4 4 0 0 1-2-7.465\"/> <path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\"/>", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/> <path d=\"M20 2v4\"/> <path d=\"M22 4h-4\"/> <circle cx=\"4\" cy=\"20\" r=\"2\"/>", "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\"/>", "x": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>", "cigarette": "<path d=\"M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14\"/> <path d=\"M18 8c0-2.5-2-2.5-2-5\"/> <path d=\"M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/> <path d=\"M22 8c0-2.5-2-2.5-2-5\"/> <path d=\"M7 12v4\"/>", "meh": "<path d=\"M15 10V9\"/> <path d=\"M8 16h8\"/> <path d=\"M9 10V9\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "log-out": "<path d=\"m16 17 5-5-5-5\"/> <path d=\"M21 12H9\"/> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/> <circle cx=\"12\" cy=\"12\" r=\"3\"/>", "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/> <path d=\"M7 2v20\"/> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\"/>", "download": "<path d=\"M12 15V3\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/> <path d=\"m7 10 5 5 5-5\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m16 9-5.5 5.5L8 12\"/>", "image-plus": "<path d=\"M16 5h6\"/> <path d=\"M19 2v6\"/> <path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"/> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/>", "frown": "<path d=\"M15 10V9\"/> <path d=\"M9 10V9\"/> <path d=\"M9 16a5 5 0 0 1 6 0\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "flame-kindling": "<path d=\"M12 2c1 3 2.5 3.5 3.5 4.5A5 5 0 0 1 17 10a5 5 0 1 1-10 0c0-.3 0-.6.1-.9a2 2 0 1 0 3.3-2C8 4.5 11 2 12 2\"/> <path d=\"m5 22 14-4\"/> <path d=\"m5 18 14 4\"/>", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/> <path d=\"M4 22h16\"/> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>", "plus": "<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "watch": "<path d=\"M12 10v2.2l1.6 1\"/> <path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\"/> <path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\"/> <circle cx=\"12\" cy=\"12\" r=\"6\"/>", "scale": "<path d=\"M12 3v18\"/> <path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/> <path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/> <path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/> <path d=\"M7 21h10\"/>", "wand-sparkles": "<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/> <path d=\"m14 7 3 3\"/> <path d=\"M5 6v4\"/> <path d=\"M19 14v4\"/> <path d=\"M10 2v2\"/> <path d=\"M7 8H3\"/> <path d=\"M21 16h-4\"/> <path d=\"M11 3H9\"/>", "smile": "<path d=\"M15 10V9\"/> <path d=\"M16.472 15a6 6 0 0 1-8.943 0\"/> <path d=\"M9 10V9\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/>", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>", "cloud-off": "<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/> <path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/> <path d=\"m2 2 20 20\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/> <path d=\"m15 5 4 4\"/>", "trash-2": "<path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/> <path d=\"m2.5 21.5 1.4-1.4\"/> <path d=\"m20.1 3.9 1.4-1.4\"/> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/> <path d=\"m9.6 14.4 4.8-4.8\"/>", "pill": "<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7\"/> <path d=\"m8.5 8.5 7 7\"/>", "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>", "upload": "<path d=\"M12 3v12\"/> <path d=\"m17 8-5-5-5 5\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>", "timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/> <circle cx=\"12\" cy=\"14\" r=\"8\"/>", "heart-pulse": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>", "trending-up": "<path d=\"M16 7h6v6\"/> <path d=\"m22 7-8.5 8.5-5-5L2 17\"/>"};
 Object.assign(IC,{"star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>", "shopping-cart": "<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>", "pill": "<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>"});
+Object.assign(IC,{"users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>"});
 Object.assign(IC,{"circle":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>"});
 Object.assign(IC,{"chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>", "calendar-days": "<path d=\"M8 2v3\"/> <path d=\"M16 2v3\"/> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/> <path d=\"M3 9h18\"/> <path d=\"M8 13h.01\"/> <path d=\"M12 13h.01\"/> <path d=\"M16 13h.01\"/> <path d=\"M8 17h.01\"/> <path d=\"M12 17h.01\"/> <path d=\"M16 17h.01\"/>"});
 const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
@@ -140,7 +141,7 @@ async function push(){
   if(!USER||!S)return;
   const d=JSON.parse(JSON.stringify(S));if(d.profile)delete d.profile.apiKey;
   try{const{error}=await sb.from('user_data').upsert({user_id:USER.id,data:d,updated_at:new Date(S._ts||Date.now()).toISOString()});if(error)throw error;sync='ok'}catch(e){sync='error';syncErr='Error al subir: '+(e.message||e.code||e)}
-  updateSync();
+  updateSync();publishStats();
 }
 async function loadCloud(){
   KEY='state:'+USER.id;
@@ -559,6 +560,68 @@ async function aiMenu(){
   if(!Array.isArray(r.days)||!r.days.length)throw new Error('La IA no devolvió el menú');
   return{from:today(),days:r.days.slice(0,7).map((d,i)=>({d:ds[i],items:(d.meals||[]).map(m=>({slot:m.slot||'',name:String(m.name||''),kcal:Math.round(+m.kcal||0),p:Math.round(+m.p||0)}))})),shop:(r.shop||[]).map(x=>({cat:String(x.cat||'Otros'),items:(x.items||[]).map(String)})),src:'ai',checked:{}};
 }
+const DAYC=['MO','TU','WE','TH','FR','SA','SU'];
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+function icsBuild(ev){
+  const pad=n=>String(n).padStart(2,'0'),now=new Date(),st=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+'00Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Outgym//ES','CALSCALE:GREGORIAN'];
+  ev.forEach((e,i)=>{
+    let d=new Date();if(e.days){for(let k=0;k<7&&!e.days.includes((d.getDay()+6)%7);k++)d.setDate(d.getDate()+1)}
+    const ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+e.t.replace(':','')+'00';
+    L.push('BEGIN:VEVENT','UID:outgym-'+i+'-'+now.getTime()+'@outgym','DTSTAMP:'+st,'DTSTART:'+ds,'DURATION:PT15M','RRULE:FREQ='+(e.days?'WEEKLY;BYDAY='+e.days.map(x=>DAYC[x]).join(','):'DAILY'),'SUMMARY:'+icsEsc(e.title),'DESCRIPTION:'+icsEsc(e.desc||''),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),'END:VALARM','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');return L.join('\r\n');
+}
+function remEvents(){
+  const r=S.rem||{},ev=[],pat={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]}[clamp(+P().days||3,2,6)];
+  if(r.train!==false)ev.push({t:r.trainT||'18:00',title:'Outgym: hora de entrenar',desc:'Abrí la app y empezá tu entreno sugerido.',days:pat});
+  if(r.water!==false)['09:00','11:00','13:00','15:00','17:00','19:00','21:00'].forEach(t=>ev.push({t,title:'Outgym: tomá agua',desc:'Un vaso de agua ahora.'}));
+  if(r.supp!==false)(S.supps||[]).forEach(x=>ev.push({t:x.time||'09:00',title:'Outgym: '+x.name,desc:x.dose}));
+  if(r.sleep!==false)ev.push({t:r.sleepT||'23:00',title:'Outgym: preparate para dormir',desc:'Apagá pantallas. Apuntá a 7-8 horas de sueño.'});
+  if(r.weigh!==false)ev.push({t:'08:00',title:'Outgym: pesate en ayunas',desc:'Cargá tu peso en la app.',days:[0]});
+  return ev;
+}
+function remForm(){
+  const r=S.rem||{},ck=(k,l,extra='')=>`<div class="row" style="padding:8px 0;align-items:center"><label style="flex:1;margin:0;display:flex;gap:10px;align-items:center"><input type="checkbox" id="r_${k}" ${r[k]!==false?'checked':''} style="width:auto;min-height:0"> ${l}</label>${extra}</div>`;
+  return `<h2 style="margin-top:0">Recordatorios</h2><div class="mu">Te los agrego a tu calendario del celular, con alarma. Así suenan aunque la app esté cerrada.</div>
+  ${ck('train','Entrenar (tus '+(+P().days||3)+' días por semana)',`<input type="time" id="r_trainT" value="${r.trainT||'18:00'}" style="flex:none;width:120px">`)}
+  ${ck('water','Tomar agua (cada 2 horas, de 9 a 21)')}
+  ${ck('supp','Suplementos ('+(S.supps||[]).length+' cargados)')}
+  ${ck('sleep','Ir a dormir',`<input type="time" id="r_sleepT" value="${r.sleepT||'23:00'}" style="flex:none;width:120px">`)}
+  ${ck('weigh','Pesarte (lunes 8:00)')}
+  <div class="mu" style="margin-top:8px">Se descarga un archivo .ics. Abrilo y tocá "Añadir todo" en el Calendario. Para cambiarlos o borrarlos, hacelo desde el Calendario. Si generás de nuevo, borrá antes los anteriores para no duplicar.</div>
+  <div class="row" style="margin-top:12px"><button data-act="remGo">{{download}}Descargar recordatorios</button><button class="sec" data-act="close">Cerrar</button></div>`;
+}
+const frCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(8));r.forEach(x=>c+=a[x%a.length]);return c};
+let FR=null,frBusy=false,frErr='';
+async function publishStats(){
+  if(!CLOUD||!USER||!S||!S.share)return;
+  try{if(!S.shareCode)S.shareCode=frCode();
+    const{error}=await sb.from('shared_stats').upsert({user_id:USER.id,code:S.shareCode,name:(P().name||'Yo').slice(0,30),streak:streak(),week_workouts:wkCount(weekStart(today())),week_goal:+P().days||3,level:level(),updated_at:new Date().toISOString()});
+    if(error)throw error;frErr='';
+  }catch(e){frErr=e.message||String(e)}
+}
+async function loadFriends(){
+  frBusy=true;
+  try{await publishStats();const{data,error}=await sb.from('shared_stats').select('*');if(error)throw error;FR=data||[]}
+  catch(e){FR=[];frErr=e.message||String(e)}
+  frBusy=false;if(tab==='coach'&&!modal)render();
+}
+const frHelp=e=>/relation|does not exist|schema cache|function/i.test(e||'')?'Falta crear las tablas del ranking en Supabase: corré el archivo supabase/schema.sql actualizado en el SQL Editor.':e;
+function friendsCard(){
+  if(!CLOUD)return '';
+  if(!USER)return `<div class="card"><div class="eyebrow">Ranking</div><h3 style="margin:4px 0">Rachas con tu pareja o amigos</h3><div class="mu">Iniciá sesión con Google para usarlo.</div></div>`;
+  if(!S.share)return `<div class="card"><div class="eyebrow">Ranking</div><h3 style="margin:4px 0">Rachas con tu pareja o amigos</h3><div class="mu">Compará tu racha y tus entrenos de la semana con quien vos elijas. Solo se comparte: tu nombre, tu racha, tus entrenos de la semana y tu nivel. Nada de comidas, peso ni fotos. Podés desactivarlo cuando quieras.</div><button style="margin-top:10px" data-act="frOn">{{users}}Activar ranking</button></div>`;
+  if(FR===null&&!frBusy)loadFriends();
+  const me=USER.id,list=(FR||[]).slice().sort((a,b)=>b.streak-a.streak||b.week_workouts-a.week_workouts);
+  return `<div class="card"><div class="row sb"><div class="eyebrow">Ranking de rachas</div><button class="sec sm" style="flex:none" data-act="frRefresh" aria-label="Actualizar">{{sparkles}}</button></div>
+  ${FR===null?'<div class="mu" style="margin-top:8px">Cargando...</div>':list.map((x,i)=>`<div class="row" style="padding:8px 0;align-items:center;border-top:1px solid var(--line);margin-top:8px"><b style="flex:0 0 22px;color:${i===0?'var(--warn)':'var(--mu)'}">${i+1}</b><div style="flex:1;min-width:0"><b>${esc(x.name||'—')}${x.user_id===me?' (vos)':''}</b><div class="mu">${x.week_workouts}/${x.week_goal} entrenos esta semana · nivel ${x.level}</div></div><span style="flex:none;font-weight:700">{{flame}} ${x.streak}</span>${x.user_id!==me?`<button class="sec sm" style="flex:none" data-act="frDel" data-id="${x.user_id}" aria-label="Quitar">{{x}}</button>`:''}</div>`).join('')}
+  ${frErr?`<div class="tip" style="margin-top:10px">${esc(frHelp(frErr))}</div>`:''}
+  <div class="mu" style="margin-top:10px">Tu código: <b style="color:var(--tx);letter-spacing:.08em">${esc(S.shareCode||'...')}</b>. Pasáselo a quien quieras sumar.</div>
+  <div class="row" style="margin-top:8px"><input id="fr_code" placeholder="Código de tu pareja o amigo" autocapitalize="characters"><button class="sec" style="flex:none" data-act="frAdd">Agregar</button></div>
+  <button class="sec sm" style="margin-top:10px" data-act="frOff">Desactivar y borrar mis datos del ranking</button></div>`;
+}
+function remCard(){return `<div class="card"><div class="eyebrow">Recordatorios</div><h3 style="margin:4px 0">Alarmas en tu calendario</h3><div class="mu">Entrenar, tomar agua, suplementos, dormir y pesarte. Suenan aunque la app esté cerrada.</div><button class="sec" style="margin-top:10px" data-act="rem">{{bell}}Configurar</button></div>`}
 function favCard(){
   const f=S.favs||[];if(!f.length)return `<div class="mu" style="margin-bottom:6px">Tocá {{star}} en una comida para guardarla como favorita y cargarla después con un toque.</div>`;
   return `<div class="card"><div class="row sb"><div class="eyebrow">Favoritas · un toque</div><button class="sec sm" style="flex:none" data-act="favManage">{{pencil}}</button></div><div class="chips" style="margin-top:10px">${f.map(x=>`<button class="sec sm" data-act="favAdd" data-id="${x.id}">{{plus}}${esc(x.name)} · ${x.kcal}</button>`).join('')}</div></div>`;
@@ -842,6 +905,8 @@ function reportCard(){
 function vCoach(){
   return `<h1>Coach {{sparkles}}</h1>
   ${reportCard()}
+  ${friendsCard()}
+  ${remCard()}
   <div class="card"><h3>Consejos de hoy</h3>${advice().map(a=>`<div class="tip">${esc(a)}</div>`).join('')}</div>
   ${hasAI()?`<div class="card"><h3>Chatear con tu coach / nutricionista</h3><div id="chat">${S.chat.slice(-12).map(c=>`<div class="msg ${c.role==='user'?'u':'a'}">${esc(c.content)}</div>`).join('')||'<div class="mu">Preguntame lo que quieras: qué cenar, cómo progresar en press, cómo reemplazar una máquina...</div>'}</div>
    <div class="row" style="margin-top:8px"><textarea id="chatIn" rows="2" placeholder="Escribí tu pregunta...">${esc(tmp.draft||'')}</textarea><button data-act="send" style="flex:none" id="sendBtn">Enviar</button></div></div>`
@@ -872,7 +937,7 @@ function profileForm(first){
   <label>Lesiones, límites o cosas que hacés (running, fútbol...)</label><textarea id="p_notes" rows="2">${esc(p.notes)}</textarea>
 ${keyBlock(p,first)}
   <div class="row" style="margin-top:14px"><button data-act="saveProfile" data-first="${first?1:0}">Guardar</button>${first?'':'<button class="sec" data-act="close">Cerrar</button>'}</div>
-  ${first?'':`<h3 style="margin-top:18px">Copia de seguridad</h3><div class="row"><button class="sec" data-act="export">{{download}} Exportar datos</button><label class="btn sec" style="margin:0;color:var(--tx)">{{upload}} Importar<input type="file" accept=".json" id="imp" class="hide"></label></div>`}`;
+  ${first?'':`<h3 style="margin-top:18px">Copia de seguridad</h3><div class="mu" style="margin-bottom:8px">Incluye todos tus datos y tus fotos de progreso. No incluye tu API key.</div><div class="row"><button class="sec" data-act="export">{{download}} Exportar datos</button><label class="btn sec" style="margin:0;color:var(--tx)">{{upload}} Importar<input type="file" accept=".json" id="imp" class="hide"></label></div>`}`;
 }
 function mealForm(){
   return `<h2 style="margin-top:0">Agregar comida</h2>
@@ -1011,7 +1076,7 @@ const A={
     if(first)S.routine=buildRoutine();
     await save();modal=null;render();
   },
-  export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`outgym-backup-${today()}.json`;a.click()},
+  export:async()=>{await loadPhotos();const d=JSON.parse(JSON.stringify(S));if(d.profile)delete d.profile.apiKey;d._photos=PH;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`outgym-backup-${today()}.json`;a.click()},
   checkin:async d=>{
     S.workouts=S.workouts.filter(w=>!(w.d===today()));
     S.workouts.push({id:uid(),d:today(),went:d.v==='1'});await save();render();
@@ -1083,6 +1148,17 @@ const A={
   shop:()=>open(shopForm()),
   shopTick:async d=>{S.menu.checked=S.menu.checked||{};if(S.menu.checked[d.k])delete S.menu.checked[d.k];else S.menu.checked[d.k]=1;await save();open(shopForm())},
   shopCopy:async()=>{const t=S.menu.shop.map(c=>c.cat+'\n'+c.items.map(i=>'- '+i).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);alert('Lista copiada. Pegala en WhatsApp o Notas.')}catch(e){alert(t)}},
+  rem:()=>open(remForm()),
+  remGo:()=>{
+    S.rem={train:$('#r_train').checked,trainT:val('r_trainT')||'18:00',water:$('#r_water').checked,supp:$('#r_supp').checked,sleep:$('#r_sleep').checked,sleepT:val('r_sleepT')||'23:00',weigh:$('#r_weigh').checked};save();
+    const ev=remEvents();if(!ev.length){alert('Elegí al menos un recordatorio');return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsBuild(ev)],{type:'text/calendar;charset=utf-8'}));a.download='outgym-recordatorios.ics';document.body.appendChild(a);a.click();a.remove();
+  },
+  frOn:async()=>{S.share=true;await save();FR=null;render()},
+  frRefresh:()=>{FR=null;render()},
+  frAdd:async()=>{const c=val('fr_code').trim().toUpperCase();if(!c)return;try{await publishStats();const{error}=await sb.rpc('add_friend',{c});if(error)throw error;frErr='';FR=null;render()}catch(e){frErr=e.message||String(e);render();alert(frHelp(frErr))}},
+  frDel:async d=>{if(!confirm('¿Quitar del ranking? Dejan de verse mutuamente.'))return;try{const me=USER.id,x=d.id,{error}=await sb.from('friend_links').delete().or(`and(user_id.eq.${me},friend_id.eq.${x}),and(user_id.eq.${x},friend_id.eq.${me})`);if(error)throw error}catch(e){alert(e.message||e)}FR=null;render()},
+  frOff:async()=>{if(!confirm('Se borran tus datos del ranking y tus vínculos. ¿Seguir?'))return;try{await sb.from('friend_links').delete().or(`user_id.eq.${USER.id},friend_id.eq.${USER.id}`);await sb.from('shared_stats').delete().eq('user_id',USER.id)}catch(e){}S.share=false;await save();FR=null;render()},
   body:()=>open(bodyForm()),
   saveBody:async()=>{
     const e={id:uid(),d:val('b_d')||today()};if(e.d>today())e.d=today();
@@ -1173,7 +1249,7 @@ document.addEventListener('change',async e=>{
   if((t.id==='c_a'||t.id==='c_b')&&tmp.cmp){tmp.cmp[t.id==='c_a'?'a':'b']=t.value;$('#cmpBox').innerHTML=cmpHTML()}
   if((t.id==='mealPhoto'||t.id==='machPhoto')&&f){tmp.photo=await resize(f);const im=$(t.id==='mealPhoto'?'#mealPrev':'#machPrev');im.src=tmp.photo;im.classList.remove('hide');
     if(t.id==='mealPhoto'){const ex=await exifDate(f);if(ex&&ex.date<=today()&&$('#m_date')){$('#m_date').value=ex.date;$('#m_time').value=ex.time;const n=$('#m_exif');if(n)n.textContent='Fecha y hora tomadas de la foto. Podés cambiarlas.'}}}
-  if(t.id==='imp'&&f){try{const d=JSON.parse(await f.text());if(!d.profile)throw 0;if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){S=d;await save();modal=null;render()}}catch{alert('Archivo inválido')}}
+  if(t.id==='imp'&&f){try{const d=JSON.parse(await f.text());if(!d.profile)throw 0;if(confirm('Esto reemplaza tus datos actuales'+(d._photos?' y tus fotos de progreso':'')+'. ¿Continuar?')){const ph=d._photos;delete d._photos;const key=S.profile&&S.profile.apiKey;S=Object.assign(blank(),d);if(key&&!S.profile.apiKey)S.profile.apiKey=key;if(ph){PH=ph;PHK=KEY;await savePH()}await save();modal=null;render()}}catch{alert('Archivo inválido')}}
 });
 
 /* ============ Inicio ============ */
